@@ -1,0 +1,2 @@
+// GPUI Windows loads this exact numeric resource as the native window icon.
+1 ICON "resources/app-icon.ico"

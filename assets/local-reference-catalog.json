@@ -1,0 +1,3401 @@
+{
+  "schema_version": 1,
+  "revision": "local-reference-20261208",
+  "references": [
+    {
+      "id": "ms-arial",
+      "label": "Microsoft 官方字体资料：Arial",
+      "family_aliases": [
+        "Arial"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/arial",
+        "https://learn.microsoft.com/en-us/typography/font-list/arial-narrow",
+        "https://learn.microsoft.com/en-us/typography/font-list/arial-black",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "Microsoft 官方页分别说明 Arial、Arial Narrow、Arial Black 的产品供给、文件与样式；Arial 家族可能包含这些样式；规则只作为资料参考，不证明当前文件来源。https://learn.microsoft.com/en-us/typography/font-list/arial",
+      "conditions": [
+        "需核对实际样式与合法取得的对应 Windows/Office 产品；名称与版本不证明当前文件来源。",
+        "Windows 随附字体的输出和文档嵌入有许可边界，不由此授予字体再分发、webfont 或应用打包权利。https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+        "Hebrew OpenType Layout logic 的 MIT 提示只适用该局部逻辑，不能扩展为整个字体开放许可。https://learn.microsoft.com/en-us/typography/font-list/arial"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-agency-fb",
+      "label": "Microsoft 官方字体资料：Agency FB",
+      "family_aliases": [
+        "Agency FB"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/agency-fb",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Agency FB 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/agency-fb",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-algerian",
+      "label": "Microsoft 官方字体资料：Algerian",
+      "family_aliases": [
+        "Algerian"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/algerian",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Algerian 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/algerian",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bahnschrift",
+      "label": "Microsoft 官方字体资料：Bahnschrift",
+      "family_aliases": [
+        "Bahnschrift"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bahnschrift",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Bahnschrift 的文件、样式与厂商；供给线索：Windows 11。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bahnschrift",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-baskerville-old-face",
+      "label": "Microsoft 官方字体资料：Baskerville Old Face",
+      "family_aliases": [
+        "Baskerville Old Face"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/baskerville-old-face",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Baskerville Old Face 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/baskerville-old-face",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bauhaus-93",
+      "label": "Microsoft 官方字体资料：Bauhaus 93",
+      "family_aliases": [
+        "Bauhaus 93"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bauhaus-93"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体页列明 Bauhaus 93 的文件、样式与厂商；供给线索：产品供给未在此页明确。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bauhaus-93",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "此页未明确供给产品；需继续取得适用产品或权利人许可条款。https://learn.microsoft.com/en-us/typography/font-list/bauhaus-93"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bell-mt",
+      "label": "Microsoft 官方字体资料：Bell MT",
+      "family_aliases": [
+        "Bell MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bell-mt",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Bell MT 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bell-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-berlin-sans-fb",
+      "label": "Microsoft 官方字体资料：Berlin Sans FB",
+      "family_aliases": [
+        "Berlin Sans FB"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/berlin-sans-fb",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Berlin Sans FB 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/berlin-sans-fb",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bernard-mt-condensed",
+      "label": "Microsoft 官方字体资料：Bernard MT Condensed",
+      "family_aliases": [
+        "Bernard MT Condensed"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bernard-mt-condensed",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Bernard MT Condensed 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bernard-mt-condensed",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-blackadder-itc",
+      "label": "Microsoft 官方字体资料：Blackadder ITC",
+      "family_aliases": [
+        "Blackadder ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/blackadder-itc",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Blackadder ITC 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/blackadder-itc",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bodoni-mt",
+      "label": "Microsoft 官方字体资料：Bodoni MT",
+      "family_aliases": [
+        "Bodoni MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bodoni-mt",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Bodoni MT 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bodoni-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-book-antiqua",
+      "label": "Microsoft 官方字体资料：Book Antiqua",
+      "family_aliases": [
+        "Book Antiqua"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/book-antiqua",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Book Antiqua 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/book-antiqua",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bookman-old-style",
+      "label": "Microsoft 官方字体资料：Bookman Old Style",
+      "family_aliases": [
+        "Bookman Old Style"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bookman-old-style",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Bookman Old Style 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bookman-old-style",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-bradley-hand-itc",
+      "label": "Microsoft 官方字体资料：Bradley Hand ITC",
+      "family_aliases": [
+        "Bradley Hand ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/bradley-hand-itc",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Bradley Hand ITC 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/bradley-hand-itc",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-britannic-bold",
+      "label": "Microsoft 官方字体资料：Britannic Bold",
+      "family_aliases": [
+        "Britannic Bold"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/britannic-bold",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Britannic Bold 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/britannic-bold",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-broadway",
+      "label": "Microsoft 官方字体资料：Broadway",
+      "family_aliases": [
+        "Broadway"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/broadway",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Broadway 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/broadway",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-brush-script-mt",
+      "label": "Microsoft 官方字体资料：Brush Script MT",
+      "family_aliases": [
+        "Brush Script MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/brush-script-mt",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Brush Script MT 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/brush-script-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-calibri",
+      "label": "Microsoft 官方字体资料：Calibri",
+      "family_aliases": [
+        "Calibri"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/calibri",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Calibri 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/calibri",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-californian-fb",
+      "label": "Microsoft 官方字体资料：Californian FB",
+      "family_aliases": [
+        "Californian FB"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/californian-fb",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Californian FB 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/californian-fb",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-calisto-mt",
+      "label": "Microsoft 官方字体资料：Calisto MT",
+      "family_aliases": [
+        "Calisto MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/calisto-mt",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Calisto MT 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/calisto-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-cambria",
+      "label": "Microsoft 官方字体资料：Cambria",
+      "family_aliases": [
+        "Cambria"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/cambria",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Cambria 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/cambria",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-cambria-math",
+      "label": "Microsoft 官方字体资料：Cambria Math",
+      "family_aliases": [
+        "Cambria Math"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/cambria-math",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Cambria Math 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/cambria-math",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-candara",
+      "label": "Microsoft 官方字体资料：Candara",
+      "family_aliases": [
+        "Candara"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/candara",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Candara 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/candara",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-castellar",
+      "label": "Microsoft 官方字体资料：Castellar",
+      "family_aliases": [
+        "Castellar"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/castellar"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体页列明 Castellar 的文件、样式与厂商；供给线索：产品供给未在此页明确。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/castellar",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "此页未明确供给产品；需继续取得适用产品或权利人许可条款。https://learn.microsoft.com/en-us/typography/font-list/castellar"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-centaur",
+      "label": "Microsoft 官方字体资料：Centaur",
+      "family_aliases": [
+        "Centaur"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/centaur",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Centaur 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/centaur",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-century",
+      "label": "Microsoft 官方字体资料：Century",
+      "family_aliases": [
+        "Century"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/century",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Century 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/century",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-century-gothic",
+      "label": "Microsoft 官方字体资料：Century Gothic",
+      "family_aliases": [
+        "Century Gothic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/century-gothic",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Century Gothic 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/century-gothic",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-century-schoolbook",
+      "label": "Microsoft 官方字体资料：Century Schoolbook",
+      "family_aliases": [
+        "Century Schoolbook"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/century-schoolbook",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Century Schoolbook 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/century-schoolbook",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-chiller",
+      "label": "Microsoft 官方字体资料：Chiller",
+      "family_aliases": [
+        "Chiller"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/chiller",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Chiller 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/chiller",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-colonna-mt",
+      "label": "Microsoft 官方字体资料：Colonna MT",
+      "family_aliases": [
+        "Colonna MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/colonna-mt",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Colonna MT 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/colonna-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-comic-sans-ms",
+      "label": "Microsoft 官方字体资料：Comic Sans MS",
+      "family_aliases": [
+        "Comic Sans MS"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/comic-sans-ms",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Comic Sans MS 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/comic-sans-ms",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-consolas",
+      "label": "Microsoft 官方字体资料：Consolas",
+      "family_aliases": [
+        "Consolas"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/consolas",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Consolas 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/consolas",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-constantia",
+      "label": "Microsoft 官方字体资料：Constantia",
+      "family_aliases": [
+        "Constantia"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/constantia",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Constantia 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/constantia",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-cooper-black",
+      "label": "Microsoft 官方字体资料：Cooper Black",
+      "family_aliases": [
+        "Cooper Black"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/cooper-black",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Cooper Black 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/cooper-black",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-corbel",
+      "label": "Microsoft 官方字体资料：Corbel",
+      "family_aliases": [
+        "Corbel"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/corbel",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Corbel 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/corbel",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-courier-new",
+      "label": "Microsoft 官方字体资料：Courier New",
+      "family_aliases": [
+        "Courier New"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/courier-new",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Courier New 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/courier-new",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-curlz-mt",
+      "label": "Microsoft 官方字体资料：Curlz MT",
+      "family_aliases": [
+        "Curlz MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/curlz-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体页列明 Curlz MT 的文件、样式与厂商；供给线索：产品供给未在此页明确。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/curlz-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "此页未明确供给产品；需继续取得适用产品或权利人许可条款。https://learn.microsoft.com/en-us/typography/font-list/curlz-mt"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ebrima",
+      "label": "Microsoft 官方字体资料：Ebrima",
+      "family_aliases": [
+        "Ebrima"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ebrima",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Ebrima 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/ebrima",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-edwardian-script-itc",
+      "label": "Microsoft 官方字体资料：Edwardian Script ITC",
+      "family_aliases": [
+        "Edwardian Script ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/edwardian-script-itc",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Edwardian Script ITC 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/edwardian-script-itc",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-elephant",
+      "label": "Microsoft 官方字体资料：Elephant",
+      "family_aliases": [
+        "Elephant"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/elephant"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体页列明 Elephant 的文件、样式与厂商；供给线索：产品供给未在此页明确。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/elephant",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "此页未明确供给产品；需继续取得适用产品或权利人许可条款。https://learn.microsoft.com/en-us/typography/font-list/elephant"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-engravers-mt",
+      "label": "Microsoft 官方字体资料：Engravers MT",
+      "family_aliases": [
+        "Engravers MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/engravers-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体页列明 Engravers MT 的文件、样式与厂商；供给线索：产品供给未在此页明确。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/engravers-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "此页未明确供给产品；需继续取得适用产品或权利人许可条款。https://learn.microsoft.com/en-us/typography/font-list/engravers-mt"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-felix-titling",
+      "label": "Microsoft 官方字体资料：Felix Titling",
+      "family_aliases": [
+        "Felix Titling"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/felix-titling",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Felix Titling 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/felix-titling",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-forte",
+      "label": "Microsoft 官方字体资料：Forte",
+      "family_aliases": [
+        "Forte"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/forte",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Forte 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/forte",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-franklin-gothic-medium",
+      "label": "Microsoft 官方字体资料：Franklin Gothic Medium",
+      "family_aliases": [
+        "Franklin Gothic Medium"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/franklin-gothic-medium",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Franklin Gothic Medium 的文件、样式与厂商；供给线索：Windows 11。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/franklin-gothic-medium",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-freestyle-script",
+      "label": "Microsoft 官方字体资料：Freestyle Script",
+      "family_aliases": [
+        "Freestyle Script"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/freestyle-script",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Freestyle Script 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/freestyle-script",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-french-script-mt",
+      "label": "Microsoft 官方字体资料：French Script MT",
+      "family_aliases": [
+        "French Script MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/french-script-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体页列明 French Script MT 的文件、样式与厂商；供给线索：产品供给未在此页明确。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/french-script-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "此页未明确供给产品；需继续取得适用产品或权利人许可条款。https://learn.microsoft.com/en-us/typography/font-list/french-script-mt"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-gabriola",
+      "label": "Microsoft 官方字体资料：Gabriola",
+      "family_aliases": [
+        "Gabriola"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/gabriola",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Gabriola 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/gabriola",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-gadugi",
+      "label": "Microsoft 官方字体资料：Gadugi",
+      "family_aliases": [
+        "Gadugi"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/gadugi",
+        "https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Gadugi 的文件、样式与厂商；供给线索：Windows 11；Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/gadugi",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Windows 随附字体的输出、文档嵌入与再分发边界参见 https://learn.microsoft.com/en-us/typography/fonts/font-faq；不由此授予网站自托管、字体转换或游戏/应用打包权利。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-garamond",
+      "label": "Microsoft 官方字体资料：Garamond",
+      "family_aliases": [
+        "Garamond"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/garamond",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Garamond 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/garamond",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-gigi",
+      "label": "Microsoft 官方字体资料：Gigi",
+      "family_aliases": [
+        "Gigi"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/gigi",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Gigi 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/gigi",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-gill-sans-mt",
+      "label": "Microsoft 官方字体资料：Gill Sans MT",
+      "family_aliases": [
+        "Gill Sans MT",
+        "Gill Sans Ultra Bold",
+        "Gill Sans Ultra Bold Condensed"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/gill-sans-mt",
+        "https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体页列明 Gill Sans MT 的文件、样式与厂商；供给线索：Office 应用。仅供资料参考，当前文件尚未核实。https://learn.microsoft.com/en-us/typography/font-list/gill-sans-mt",
+      "conditions": [
+        "只作为资料参考；当前文件尚未核实。名称、厂商与版本不能证明合法取得路径，需对应具体产品及其许可。",
+        "Office 内可用须遵守产品资格与云字体条件，不等于当前文件购买证明。https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-gill-sans-mt-condensed",
+      "label": "Microsoft 官方字体资料：Gill Sans MT Condensed / Gill Sans MT Ext Condensed Bold",
+      "family_aliases": [
+        "Gill Sans MT Condensed",
+        "Gill Sans MT Ext Condensed Bold"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/gill-sans-mt-condensed"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Gill Sans MT Condensed、Gill Sans MT Ext Condensed Bold 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-goudy-old-style",
+      "label": "Microsoft 官方字体资料：Goudy Old Style",
+      "family_aliases": [
+        "Goudy Old Style"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/goudy-old-style"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Goudy Old Style 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-goudy-stout",
+      "label": "Microsoft 官方字体资料：Goudy Stout",
+      "family_aliases": [
+        "Goudy Stout"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/goudy-stout"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Goudy Stout 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-haettenschweiler",
+      "label": "Microsoft 官方字体资料：Haettenschweiler",
+      "family_aliases": [
+        "Haettenschweiler"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/haettenschweiler"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Haettenschweiler 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-harlow-solid-italic",
+      "label": "Microsoft 官方字体资料：Harlow Solid Italic",
+      "family_aliases": [
+        "Harlow Solid Italic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/harlow-solid-italic"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Harlow Solid Italic 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-harrington",
+      "label": "Microsoft 官方字体资料：Harrington",
+      "family_aliases": [
+        "Harrington"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/harrington"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Harrington 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-high-tower-text",
+      "label": "Microsoft 官方字体资料：High Tower Text",
+      "family_aliases": [
+        "High Tower Text"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/high-tower-text"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 High Tower Text 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-impact",
+      "label": "Microsoft 官方字体资料：Impact",
+      "family_aliases": [
+        "Impact"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/impact"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Impact 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-imprint-mt-shadow",
+      "label": "Microsoft 官方字体资料：Imprint MT Shadow",
+      "family_aliases": [
+        "Imprint MT Shadow"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/imprint-mt-shadow"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Imprint MT Shadow 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-informal-roman",
+      "label": "Microsoft 官方字体资料：Informal Roman",
+      "family_aliases": [
+        "Informal Roman"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/informal-roman"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Informal Roman 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ink-free",
+      "label": "Microsoft 官方字体资料：Ink Free",
+      "family_aliases": [
+        "Ink Free"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ink-free"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Ink Free 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-javanese-text",
+      "label": "Microsoft 官方字体资料：Javanese Text",
+      "family_aliases": [
+        "Javanese Text"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/javanese-text"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Javanese Text 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-jokerman",
+      "label": "Microsoft 官方字体资料：Jokerman",
+      "family_aliases": [
+        "Jokerman"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/jokerman"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Jokerman 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-juice-itc",
+      "label": "Microsoft 官方字体资料：Juice ITC",
+      "family_aliases": [
+        "Juice ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/juice-itc"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Juice ITC 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-kristen-itc",
+      "label": "Microsoft 官方字体资料：Kristen ITC",
+      "family_aliases": [
+        "Kristen ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/kristen-itc"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Kristen ITC 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-kunstler-script",
+      "label": "Microsoft 官方字体资料：Kunstler Script",
+      "family_aliases": [
+        "Kunstler Script"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/kunstler-script"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Kunstler Script 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-leelawadee",
+      "label": "Microsoft 官方字体资料：Leelawadee",
+      "family_aliases": [
+        "Leelawadee"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/leelawadee"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Leelawadee 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-leelawadee-ui",
+      "label": "Microsoft 官方字体资料：Leelawadee UI",
+      "family_aliases": [
+        "Leelawadee UI"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/leelawadee-ui"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Leelawadee UI 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-bright",
+      "label": "Microsoft 官方字体资料：Lucida Bright",
+      "family_aliases": [
+        "Lucida Bright"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-bright"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Bright 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-calligraphy",
+      "label": "Microsoft 官方字体资料：Lucida Calligraphy",
+      "family_aliases": [
+        "Lucida Calligraphy"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-calligraphy"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Calligraphy 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-console",
+      "label": "Microsoft 官方字体资料：Lucida Console",
+      "family_aliases": [
+        "Lucida Console"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-console"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Console 的家族/样式资料；Windows 11。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-fax",
+      "label": "Microsoft 官方字体资料：Lucida Fax",
+      "family_aliases": [
+        "Lucida Fax"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-fax"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Fax 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-handwriting",
+      "label": "Microsoft 官方字体资料：Lucida Handwriting",
+      "family_aliases": [
+        "Lucida Handwriting"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-handwriting"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Handwriting 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-sans",
+      "label": "Microsoft 官方字体资料：Lucida Sans",
+      "family_aliases": [
+        "Lucida Sans"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-sans"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Sans 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-sans-typewriter",
+      "label": "Microsoft 官方字体资料：Lucida Sans Typewriter",
+      "family_aliases": [
+        "Lucida Sans Typewriter"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-sans-typewriter"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Sans Typewriter 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-lucida-sans-unicode",
+      "label": "Microsoft 官方字体资料：Lucida Sans Unicode",
+      "family_aliases": [
+        "Lucida Sans Unicode"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/lucida-sans-unicode"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Lucida Sans Unicode 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ms-gothic",
+      "label": "Microsoft 官方字体资料：MS Gothic",
+      "family_aliases": [
+        "MS Gothic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ms-gothic"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 MS Gothic 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ms-outlook",
+      "label": "Microsoft 官方字体资料：MS Outlook",
+      "family_aliases": [
+        "MS Outlook"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ms-outlook"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 MS Outlook 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ms-reference",
+      "label": "Microsoft 官方字体资料：MS Reference Sans Serif / MS Reference Specialty",
+      "family_aliases": [
+        "MS Reference Sans Serif",
+        "MS Reference Specialty"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ms-reference"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 MS Reference Sans Serif、MS Reference Specialty 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-mt-extra",
+      "label": "Microsoft 官方字体资料：MT Extra",
+      "family_aliases": [
+        "MT Extra"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/mt-extra"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 MT Extra 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-mv-boli",
+      "label": "Microsoft 官方字体资料：MV Boli",
+      "family_aliases": [
+        "MV Boli"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/mv-boli"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 MV Boli 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-magneto",
+      "label": "Microsoft 官方字体资料：Magneto",
+      "family_aliases": [
+        "Magneto"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/magneto"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Magneto 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-maiandra-gd",
+      "label": "Microsoft 官方字体资料：Maiandra GD",
+      "family_aliases": [
+        "Maiandra GD"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/maiandra-gd"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Maiandra GD 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-malgun-gothic",
+      "label": "Microsoft 官方字体资料：Malgun Gothic",
+      "family_aliases": [
+        "Malgun Gothic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/malgun-gothic"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Malgun Gothic 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-marlett",
+      "label": "Microsoft 官方字体资料：Marlett",
+      "family_aliases": [
+        "Marlett"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/marlett"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Marlett 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-matura-mt-script-capitals",
+      "label": "Microsoft 官方字体资料：Matura MT Script Capitals",
+      "family_aliases": [
+        "Matura MT Script Capitals"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/matura-mt-script-capitals"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Matura MT Script Capitals 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-himalaya",
+      "label": "Microsoft 官方字体资料：Microsoft Himalaya",
+      "family_aliases": [
+        "Microsoft Himalaya"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-himalaya"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft Himalaya 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-jhenghei",
+      "label": "Microsoft 官方字体资料：Microsoft JhengHei UI / 微軟正黑體",
+      "family_aliases": [
+        "Microsoft JhengHei UI",
+        "微軟正黑體"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-jhenghei"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft JhengHei UI、微軟正黑體 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-new-tai-lue",
+      "label": "Microsoft 官方字体资料：Microsoft New Tai Lue",
+      "family_aliases": [
+        "Microsoft New Tai Lue"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-new-tai-lue"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft New Tai Lue 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-phagspa",
+      "label": "Microsoft 官方字体资料：Microsoft PhagsPa",
+      "family_aliases": [
+        "Microsoft PhagsPa"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-phagspa"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft PhagsPa 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-sans-serif",
+      "label": "Microsoft 官方字体资料：Microsoft Sans Serif",
+      "family_aliases": [
+        "Microsoft Sans Serif"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-sans-serif"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft Sans Serif 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-tai-le",
+      "label": "Microsoft 官方字体资料：Microsoft Tai Le",
+      "family_aliases": [
+        "Microsoft Tai Le"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-tai-le"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft Tai Le 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-uighur",
+      "label": "Microsoft 官方字体资料：Microsoft Uighur",
+      "family_aliases": [
+        "Microsoft Uighur"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-uighur"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft Uighur 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-yahei",
+      "label": "Microsoft 官方字体资料：Microsoft YaHei UI / 微软雅黑",
+      "family_aliases": [
+        "Microsoft YaHei UI",
+        "微软雅黑"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-yahei"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft YaHei UI、微软雅黑 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-microsoft-yi-baiti",
+      "label": "Microsoft 官方字体资料：Microsoft Yi Baiti",
+      "family_aliases": [
+        "Microsoft Yi Baiti"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/microsoft-yi-baiti"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Microsoft Yi Baiti 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-mistral",
+      "label": "Microsoft 官方字体资料：Mistral",
+      "family_aliases": [
+        "Mistral"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/mistral"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Mistral 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-modern-no.-20",
+      "label": "Microsoft 官方字体资料：Modern No. 20",
+      "family_aliases": [
+        "Modern No. 20"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/modern-no.-20"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Modern No. 20 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-mongolian-baiti",
+      "label": "Microsoft 官方字体资料：Mongolian Baiti",
+      "family_aliases": [
+        "Mongolian Baiti"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/mongolian-baiti"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Mongolian Baiti 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-monotype-corsiva",
+      "label": "Microsoft 官方字体资料：Monotype Corsiva",
+      "family_aliases": [
+        "Monotype Corsiva"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/monotype-corsiva"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Monotype Corsiva 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-myanmar-text",
+      "label": "Microsoft 官方字体资料：Myanmar Text",
+      "family_aliases": [
+        "Myanmar Text"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/myanmar-text"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Myanmar Text 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-nirmala-ui",
+      "label": "Microsoft 官方字体资料：Nirmala UI",
+      "family_aliases": [
+        "Nirmala UI"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/nirmala-ui"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Nirmala UI 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ocr-a-extended",
+      "label": "Microsoft 官方字体资料：OCR A Extended",
+      "family_aliases": [
+        "OCR A Extended"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ocr-a-extended"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 OCR A Extended 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-old-english-text-mt",
+      "label": "Microsoft 官方字体资料：Old English Text MT",
+      "family_aliases": [
+        "Old English Text MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/old-english-text-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Old English Text MT 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-onyx",
+      "label": "Microsoft 官方字体资料：Onyx",
+      "family_aliases": [
+        "Onyx"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/onyx"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Onyx 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-palace-script-mt",
+      "label": "Microsoft 官方字体资料：Palace Script MT",
+      "family_aliases": [
+        "Palace Script MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/palace-script-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Palace Script MT 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-palatino-linotype",
+      "label": "Microsoft 官方字体资料：Palatino Linotype",
+      "family_aliases": [
+        "Palatino Linotype"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/palatino-linotype"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Palatino Linotype 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-papyrus",
+      "label": "Microsoft 官方字体资料：Papyrus",
+      "family_aliases": [
+        "Papyrus"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/papyrus"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Papyrus 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-parchment",
+      "label": "Microsoft 官方字体资料：Parchment",
+      "family_aliases": [
+        "Parchment"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/parchment"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Parchment 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-perpetua",
+      "label": "Microsoft 官方字体资料：Perpetua",
+      "family_aliases": [
+        "Perpetua"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/perpetua"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Perpetua 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-perpetua-titling-mt",
+      "label": "Microsoft 官方字体资料：Perpetua Titling MT",
+      "family_aliases": [
+        "Perpetua Titling MT"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/perpetua-titling-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Perpetua Titling MT 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-poor-richard",
+      "label": "Microsoft 官方字体资料：Poor Richard",
+      "family_aliases": [
+        "Poor Richard"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/poor-richard"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Poor Richard 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-pristina",
+      "label": "Microsoft 官方字体资料：Pristina",
+      "family_aliases": [
+        "Pristina"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/pristina"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Pristina 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-rage-italic",
+      "label": "Microsoft 官方字体资料：Rage Italic",
+      "family_aliases": [
+        "Rage Italic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/rage-italic"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Rage Italic 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-ravie",
+      "label": "Microsoft 官方字体资料：Ravie",
+      "family_aliases": [
+        "Ravie"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/ravie"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Ravie 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-rockwell",
+      "label": "Microsoft 官方字体资料：Rockwell / Rockwell Condensed / Rockwell Extra Bold",
+      "family_aliases": [
+        "Rockwell",
+        "Rockwell Condensed",
+        "Rockwell Extra Bold"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/rockwell"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Rockwell、Rockwell Condensed、Rockwell Extra Bold 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-script-mt-bold",
+      "label": "Microsoft 官方字体资料：Script MT Bold",
+      "family_aliases": [
+        "Script MT Bold"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/script-mt-bold"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Script MT Bold 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-mdl2-assets",
+      "label": "Microsoft 官方字体资料：Segoe MDL2 Assets",
+      "family_aliases": [
+        "Segoe MDL2 Assets"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-mdl2-assets"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe MDL2 Assets 的家族/样式资料；Windows 11。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-print",
+      "label": "Microsoft 官方字体资料：Segoe Print",
+      "family_aliases": [
+        "Segoe Print"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-print"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe Print 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-script",
+      "label": "Microsoft 官方字体资料：Segoe Script",
+      "family_aliases": [
+        "Segoe Script"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-script"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe Script 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-ui",
+      "label": "Microsoft 官方字体资料：Segoe UI",
+      "family_aliases": [
+        "Segoe UI"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-ui"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe UI 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-ui-emoji",
+      "label": "Microsoft 官方字体资料：Segoe UI Emoji",
+      "family_aliases": [
+        "Segoe UI Emoji"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-ui-emoji"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe UI Emoji 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-ui-historic",
+      "label": "Microsoft 官方字体资料：Segoe UI Historic",
+      "family_aliases": [
+        "Segoe UI Historic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-ui-historic"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe UI Historic 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-segoe-ui-symbol",
+      "label": "Microsoft 官方字体资料：Segoe UI Symbol",
+      "family_aliases": [
+        "Segoe UI Symbol"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/segoe-ui-symbol"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Segoe UI Symbol 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-showcard-gothic",
+      "label": "Microsoft 官方字体资料：Showcard Gothic",
+      "family_aliases": [
+        "Showcard Gothic"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/showcard-gothic"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Showcard Gothic 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-simsun",
+      "label": "Microsoft 官方字体资料：SimSun-ExtB / 宋体 / 新宋体",
+      "family_aliases": [
+        "SimSun-ExtB",
+        "宋体",
+        "新宋体"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/simsun"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 SimSun-ExtB、宋体、新宋体 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-sitka",
+      "label": "Microsoft 官方字体资料：Sitka",
+      "family_aliases": [
+        "Sitka"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/sitka"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Sitka 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-snap-itc",
+      "label": "Microsoft 官方字体资料：Snap ITC",
+      "family_aliases": [
+        "Snap ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/snap-itc"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Snap ITC 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-stencil",
+      "label": "Microsoft 官方字体资料：Stencil",
+      "family_aliases": [
+        "Stencil"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/stencil"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Stencil 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-sylfaen",
+      "label": "Microsoft 官方字体资料：Sylfaen",
+      "family_aliases": [
+        "Sylfaen"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/sylfaen"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Sylfaen 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-symbol",
+      "label": "Microsoft 官方字体资料：Symbol",
+      "family_aliases": [
+        "Symbol"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/symbol"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Symbol 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-tahoma",
+      "label": "Microsoft 官方字体资料：Tahoma",
+      "family_aliases": [
+        "Tahoma"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/tahoma"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Tahoma 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-tempus-sans-itc",
+      "label": "Microsoft 官方字体资料：Tempus Sans ITC",
+      "family_aliases": [
+        "Tempus Sans ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/tempus-sans-itc"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Tempus Sans ITC 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-times-new-roman",
+      "label": "Microsoft 官方字体资料：Times New Roman",
+      "family_aliases": [
+        "Times New Roman"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/times-new-roman"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Times New Roman 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-trebuchet-ms",
+      "label": "Microsoft 官方字体资料：Trebuchet MS",
+      "family_aliases": [
+        "Trebuchet MS"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/trebuchet-ms"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Trebuchet MS 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-tw-cen-mt",
+      "label": "Microsoft 官方字体资料：Tw Cen MT / Tw Cen MT Condensed / Tw Cen MT Condensed Extra Bold",
+      "family_aliases": [
+        "Tw Cen MT",
+        "Tw Cen MT Condensed",
+        "Tw Cen MT Condensed Extra Bold"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/tw-cen-mt"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Tw Cen MT、Tw Cen MT Condensed、Tw Cen MT Condensed Extra Bold 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-verdana",
+      "label": "Microsoft 官方字体资料：Verdana",
+      "family_aliases": [
+        "Verdana"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/verdana"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Verdana 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-viner-hand-itc",
+      "label": "Microsoft 官方字体资料：Viner Hand ITC",
+      "family_aliases": [
+        "Viner Hand ITC"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/viner-hand-itc"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Viner Hand ITC 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-vivaldi",
+      "label": "Microsoft 官方字体资料：Vivaldi",
+      "family_aliases": [
+        "Vivaldi"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/vivaldi"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Vivaldi 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-vladimir-script",
+      "label": "Microsoft 官方字体资料：Vladimir Script",
+      "family_aliases": [
+        "Vladimir Script"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/vladimir-script"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "待核查",
+      "summary": "官方字体库列出 Vladimir Script 的家族/样式资料；官方详情未列出具体供给产品。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-webdings",
+      "label": "Microsoft 官方字体资料：Webdings",
+      "family_aliases": [
+        "Webdings"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/webdings"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Webdings 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-wide-latin",
+      "label": "Microsoft 官方字体资料：Wide Latin",
+      "family_aliases": [
+        "Wide Latin"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/wide-latin"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Wide Latin 的家族/样式资料；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "ms-wingdings",
+      "label": "Microsoft 官方字体资料：Wingdings",
+      "family_aliases": [
+        "Wingdings"
+      ],
+      "manufacturer_contains": [],
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/typography/font-list/wingdings"
+      ],
+      "license_urls": [
+        "https://learn.microsoft.com/en-us/typography/fonts/font-faq"
+      ],
+      "kind": "随软件授权",
+      "summary": "官方字体库列出 Wingdings 的家族/样式资料；Windows 11；Office 应用。这是资料参考，当前文件尚未核实。",
+      "conditions": [
+        "页面中的产品供给线索不构成当前用户的购买或安装来源证明。",
+        "仅限官方页面明确列出的家族/样式；当前文件的版本、SHA-256 和实际取得途径仍待核对。",
+        "若从 Windows 随附资源取得，按 Windows 字体 FAQ 与实际产品许可判断输出、文档嵌入和再分发范围；其他来源以其许可证为准。",
+        "此条目不确认免费商用、开源身份或 VerifiedOpen。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "esri-legacy-symbol-fonts",
+      "label": "Esri 传统制图符号字体（许可待核实）",
+      "family_aliases": [
+        "ESRI Cartography",
+        "ESRI Meteorological 01",
+        "ESRI Default Marker",
+        "ESRI NIMA DNC PT",
+        "ESRI Ordnance Survey",
+        "ESRI NIMA DNC LN",
+        "ESRI SDS 1.95 1",
+        "ESRI SDS 1.95 2",
+        "ESRI SDS 2.00 1",
+        "ESRI SDS 2.00 2",
+        "ESRI NIMA VMAP1&2 PT",
+        "ESRI Arrowhead",
+        "ESRI Surveyor",
+        "ESRI NIMA VMAP1&2 LN",
+        "ESRI AMFM Electric",
+        "ESRI AMFM Gas",
+        "ESRI AMFM Sewer",
+        "ESRI AMFM Water",
+        "ESRI Hydrants",
+        "ESRI NIMA City Graphic PT",
+        "ESRI Telecom",
+        "ESRI Pipeline US 1",
+        "ESRI NIMA City Graphic LN",
+        "ESRI MilMod 02",
+        "ESRI Environmental & Icons",
+        "ESRI MilRed 01",
+        "ESRI MilSym 01",
+        "ESRI IGL Font16",
+        "ESRI MilSym 02",
+        "ESRI IGL Font20",
+        "ESRI IGL Font21",
+        "ESRI IGL Font22",
+        "ESRI IGL Font23",
+        "ESRI IGL Font24",
+        "ESRI IGL Font25",
+        "ESRI MilSym 03",
+        "ESRI MilSym 04",
+        "ESRI MilSym 05",
+        "ESRI MilMod 01",
+        "ESRI Mil2525C Modifiers",
+        "ESRI Public1",
+        "ESRI Geometric Symbols",
+        "ESRI ArcPad",
+        "ESRI Climate & Precipitation",
+        "ESRI Business",
+        "ESRI Caves 1",
+        "ESRI Caves 2",
+        "ESRI Caves 3",
+        "ESRI Dimensioning",
+        "ESRI Oil, Gas, & Water",
+        "ESRI North",
+        "ESRI Geology USGS 95-525",
+        "ESRI Elements",
+        "ESRI Commodities",
+        "ESRI Shields",
+        "ESRI US MUTCD 1",
+        "ESRI US MUTCD 2",
+        "ESRI US MUTCD 3",
+        "ESRI Weather",
+        "ESRI Geology AGSO 1",
+        "ESRI US Forestry 1",
+        "ESRI US Forestry 2",
+        "ESRI Geology",
+        "ESRI Conservation",
+        "ESRI Crime Analysis",
+        "ESRI Enviro Hazard Incident",
+        "ESRI Enviro Hazard Analysis",
+        "ESRI Enviro Hazard Sites",
+        "ESRI Hazardous Materials",
+        "ESRI Fire Incident NFPA",
+        "ESRI ERS Infrastructures S1",
+        "ESRI ERS Operations S1",
+        "ESRI Transportation & Civic"
+      ],
+      "manufacturer_contains": [
+        "Esri, Inc"
+      ],
+      "source_urls": [
+        "https://support.esri.com/en-us/knowledge-base/verify-that-a-font-allows-embedding-1462480250733-000008169"
+      ],
+      "license_urls": [
+        "https://www.esri.com/en-us/legal/terms/full-master-agreement"
+      ],
+      "kind": "Unknown",
+      "summary": "Esri 官方说明 ArcMap/ArcGIS Pro 按字体 embedding 属性处理嵌入；这不提供字体文件开放再分发授权。Esri 符号字体需分别确认合法取得的产品、版本和适用许可。",
+      "conditions": [
+        "仅匹配列出的精确 family 别名且 manufacturer 含 Esri, Inc；不得泛匹配 ESRI 前缀。",
+        "官方 KB 最后发布 2021-03-08，只说明 embedding 排障；fsType 不能证明免费商用或开放再分发。",
+        "旧版本应核对相应产品随附协议、权利链及官方同版本字节，不能套用新版条款。"
+      ],
+      "checked_at": "2026-12-08"
+    },
+    {
+      "id": "honor-sans-founder-manufactured",
+      "label": "HONOR Sans／方正制造线索（定制授权待核实）",
+      "family_aliases": [
+        "HONOR Sans",
+        "HONOR Sans Arabic UI",
+        "HONOR Sans CN",
+        "HONOR Sans TC"
+      ],
+      "manufacturer_contains": [
+        "北京北大方正电子有限公司"
+      ],
+      "source_urls": [
+        "https://www.foundertype.com/index.php/About/powerbus",
+        "https://www.foundertype.com/index.php/About/userAuth.html"
+      ],
+      "license_urls": [
+        "https://www.foundertype.com/index.php/About/powerbus"
+      ],
+      "kind": "Unknown",
+      "summary": "HONOR Sans 的厂商线索不能替代实际许可；方正官网通用授权不证明 HONOR 定制字体的开放商用权利。需核对 HONOR 官方对应版本的完整许可。",
+      "conditions": [
+        "精确 family 与 manufacturer 同时匹配；制造商字段只作身份线索，不能认定版权人或许可。",
+        "方正官网把内部、发布、内置使用分开；通用免费发布名单不能扩展到 HONOR Sans。",
+        "无官方同版本字节与完整特定许可，不得升级已核实开放。"
+      ],
+      "checked_at": "2026-12-08"
+    }
+  ]
+}

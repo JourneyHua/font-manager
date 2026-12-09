@@ -1,0 +1,17 @@
+[package]
+name = "font-sources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+[dependencies]
+font-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "native-tls"] }
+url = "2"
+tempfile = "3"

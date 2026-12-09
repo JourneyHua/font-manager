@@ -1,0 +1,9 @@
+* text=auto
+# Preserve the exact reviewed bytes and SHA-256 bindings in source checkouts.
+assets/** -text
+docs/licenses/** -text
+crates/font-core/tests/fixtures/** -text
+
+.githooks/* text eol=lf
+.public-files text eol=lf
+*.py text eol=lf

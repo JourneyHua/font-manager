@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+for runner in python python3; do
+    if command -v "$runner" >/dev/null 2>&1 && "$runner" -c "import sys; assert sys.version_info >= (3, 10)" >/dev/null 2>&1; then
+        exec "$runner" scripts/check-publication.py "$@"
+    fi
+done
+if command -v py >/dev/null 2>&1; then
+    exec py -3 scripts/check-publication.py "$@"
+fi
+printf "%s\n" "PUBLICATION BLOCKED: install Python 3.10+ to run the publication check." >&2
+exit 1
