@@ -48,3 +48,21 @@ FontManager 是 Rust workspace 中的原生 Windows 桌面应用，UI 由 `gpui-
 扫描、目录刷新、下载和系统操作在工作线程执行，通过事件送回 GPUI；前台显示当前任务和协作取消状态。原生选择器取消产生独立终止事件；取消清除排队的扫描／核查后续任务，避免只解除 busy 却残留选择提示。网络限制 HTTPS 和明确的官方主机 / 仓库 / 路径，不接受跳转到任意服务器；无用户文件上传。取消不是中止系统事务或强杀线程，阻塞读取可能持续到下一次检查或请求超时。
 
 启动错误和 panic 尽量写入资料根的日志。日志可能包含本机路径；发行包和公开问题报告应先排除用户资料。自动化测试主要使用临时文件、模拟后端和本地传输夹具；真实 Windows 字体安装 / 卸载另按隔离验证流程执行。
+
+---
+
+## v2 工作区（2.0.0-alpha.1）
+
+`v2/` 是基于第一性原理重构的独立 Rust workspace（`edition = "2024"`），面向 Windows 10/11 x64，采用纯 MIT 依赖链与三模块极简分层：
+
+| 模块 | 职责 | 关键实现 |
+| --- | --- | --- |
+| [fm-core](../v2/crates/fm-core/) | 领域模型、扫描、关系型 SQLite（v3）、4 层核验与压缩静态快照 | `catalog.rs` 透明解压 `v2/assets/catalog-v2.json.gz`（~115 KB，2,154 家族），支持 O(1) 离线 SHA-256 核验、按需单文件流式比对、内嵌 OpenType 版权/商业厂商分流、SHA-256 绑定人工确权与 HTTPS 快照同步 |
+| [fm-platform](../v2/crates/fm-platform/) | Windows 动态激活/停用、用户/全局安装、原子替换与备份恢复 | `AddFontResourceW`/`RemoveFontResourceW` 零系统污染动态激活；统一 `PlatformOp`（`Install`/`Uninstall`/`Replace`/`Restore`）与 `--elevated-op` UAC helper |
+| [fm-app](../v2/crates/fm-app/) | `iced 0.14` 原生桌面界面、DirectWrite 渲染后端与 CLI | `dwrite.rs` 单文件隔离字体集渲染（ClearType、COLR/SVG 彩色字体、可变字体实时轴）；异步扫描与缩略图渲染；内联二次确认与一键撤销/恢复 |
+
+常用命令（在 `v2/` 目录下）：
+- `cargo clippy --all-targets -- -D warnings`
+- `cargo test --all-targets`
+- `cargo run -p fm-app`（CLI 支持 `scan` / `verify` / `catalog-sync <https-url>`）
+- 离线补全官方 SHA-256 指纹：`python v2/tools/build_v2_index.py --hash-mode cjk --workers 8`

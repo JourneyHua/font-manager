@@ -2,7 +2,9 @@
 
 面向 Windows 10 / 11 x64 的本地字体工作空间，使用 Rust 与 GPUI 构建原生桌面界面。用于整理本机字体、按实际文件预览、查看授权依据，以及从限定的官方来源下载字体。无需账号，无广告。
 
-当前为 0.1.1 开发版本。支持范围和使用限制见下文；构建与检查方法见 [构建说明](docs/BUILDING.md)。
+当前仓库同时包含两个工作区：
+- **根目录 (`crates/`)**：0.1.1 公开版（GPUI `gpui-pre 0.3.16`），支持范围和使用限制见下文；构建与检查方法见 [构建说明](docs/BUILDING.md)。
+- **`v2/`（2.0.0-alpha.1，现役开发主线）**：纯 Rust 原生架构（`iced 0.14` + Windows DirectWrite ClearType/彩色字体/可变字体实时轴 + 动态激活免安装 + 压缩离线 SHA-256 4 层核验 + 单一关系型 SQLite），详见 [架构说明](docs/ARCHITECTURE.md#v2-工作区200-alpha1)。运行方式：`cd v2 && cargo run -p fm-app`。
 
 ## 能做什么
 
