@@ -36,7 +36,7 @@ def safe_path(path):
 def allowlist(raw):
     lines = raw.decode('utf-8-sig').splitlines()
     paths = [safe_path(line) for line in lines if line and not line.startswith('#')]
-    if len(paths) != len(set(p.casefold() for p in paths)) or MANIFEST not in paths or BUNDLE not in paths:
+    if len(paths) != len(set(p.casefold() for p in paths)) or MANIFEST not in paths:
         raise Rejected('Invalid or duplicate publication allowlist.')
     return set(paths)
 

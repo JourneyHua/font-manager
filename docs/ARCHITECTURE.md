@@ -1,68 +1,21 @@
-# 架构说明
+# 架构说明（FontManager 2.0）
 
-FontManager 是 Rust workspace 中的原生 Windows 桌面应用，UI 由 `gpui-pre` / `gpui-pre-platform` 0.3.16 驱动。没有 WebView、Tauri、前端开发服务器、账号服务或云端资料库。GPUI 的精确依赖是社区 pre-release，不将它描述为官方 stable 0.3。
+FontManager 2.0 是基于第一性原理重构的纯 Rust 原生 Windows 10/11 x64 桌面应用（`edition = "2024"`），采用 `iced 0.14`（MIT）+ DirectWrite，零 WebView、无账号服务。v0.1.1 旧版（GPUI）归档于 `v1-legacy` 分支。
 
 ## 模块边界
 
-| 模块 | 接口责任 | 重要实现 |
-| --- | --- | --- |
-| [font-core](../crates/font-core/) | 领域数据、扫描、授权评估与持久化，不负责安装 Windows 字体 | `scan` 读取文件与字体面；`license::assess` 计算证据状态；`Store` 保存资料及用户整理信息 |
-| [font-sources](../crates/font-sources/) | 从受信任来源建立目录、下载原始字节及完整许可，不直接安装字体 | 内置 JSON 快照、固定修订地址、受限 HTTPS 客户端、原子提交与证据旁文件 |
-| [font-platform](../crates/font-platform/) | 封装 Windows 字体操作和恢复，把 OS 副作用限制在此处 | 用户 / 全局范围、注册表、文件保护、UAC helper、备份与持久操作日志 |
-| [font-app](../crates/font-app/) | GPUI 状态与界面、原生输入、文件预览和 CLI 调度 | 后台工作线程与事件、预览缓存、中文输入、进度取消与用户确认 |
-
-原创代码及文档采用 MIT。改编自 GPUI Apache-2.0 示例的输入模块保留上游标识；依赖及字体许可的边界见 [第三方声明](../THIRD-PARTY-NOTICES.md)。
-
-## 主要数据流
-
-本地扫描：添加位置与标准系统字体目录 → 只读解析文件 → `FontFace`（路径、字体面、元数据、文件摘要）→ 与持久证据及目录候选评估 → 本地列表。扫描忽略链接 / reparse point；取消和不完整扫描保留其覆盖范围，避免把尚未完成的扫描当作整库清空依据。重扫保留用户收藏和分组等资料。
-
-官方发现：编译内嵌快照 / 可用缓存 → 显示目录候选 → 同一固定 commit 的完整许可与原始字体下载 → 校验结构和摘要 → 原子提交家族目录 → 持久证据 → 下载字体重扫和判定。目录快照包含来源仓库、修订时间、字体路径及许可清单；不会在编译时附带全部字体二进制。
-
-当前界面只重新读取本地目录，不在启动、扫描、核查或发现预览时刷新远程目录；已有无效缓存回退到内嵌快照。界面尚未接入在线目录更新。显式 CLI `catalog --refresh` / `download --refresh` 保留原有受限刷新能力：比较固定官方 commit、拒绝截断树、不以不完整响应覆写已有目录。
-
-自动核查：扫描重新读取的 `FontFace` → 应用层共享 `run_audit` → 再次散列实际文件 → 检查持久结果缓存 → 在本地目录找最多三个候选家族，每个只比较一个相关官方文件 → 固定修订的完整许可与字体字节 → SHA-256 一致后交给既有 `license::assess` 判定。结果缓存绑定路径、字体面、文件摘要、目录摘要、官网参考完整内容摘要、对应指纹证据摘要及七天有效期；CLI `verify` 与 GUI 共用。核查记录保存实际比较的家族 ID、修订、官方文件路径、摘要与证据关联；只读官网参考单独保存，不能成为逐文件开放许可证据。`verify --update-library` 仅为新扫描覆盖完整的标准已安装来源更新字体资料，不与自定义路径混用。错误和在途取消返回未绑定旧摘要的明确失败行，不缓存成功，也不继承历史已核实状态。没有候选或字节不同不能确认来源。
-
-两页共享 `FamilyIndex`：按完整家族组织字体面，同时保留物理文件、样式、地区、版本、静态／可变和安装范围。名称只建立家族或近似参考；确切已装必须绑定当前重新读取的摘要、字体面及目录固定来源，历史缓存摘要不能抑制安装入口。下载副本与用户／全局安装分别保留；单个官方文件已装不等于整个家族已装。独立差异不会被目录文件排序遮蔽，已解析候选优先于同等级的名称推测。
-
-来源调查由 `font-sources::research` 独立管理。内嵌配置仅含通用可信主机和发现规则；逐家族记录在使用者本机生成，保存精确键、查询、一手依据、版本范围、缺口和下一步，不生成 `LicenseEvidence`。队列以本机版本／摘要／厂家签名、研究来源签名与七天有效期排程；每次请求原子保存检查点，失败从五分钟起指数退避、最长一天。读取限定明确主机 HTTPS、禁跳转、响应上限 2 MiB 及 20 秒超时。HTTP 200 只表明取得文档，不会自动改变原分类或证明当前文件授权。
-
-发现预览调用 `Sources::preview_font`，只取得一个代表文件与完整许可，不安装字体。下载或缓存读取后解析实际文件，进入与本机列表及详情相同的预览管线；官方缓存每次重用都重新检查字体、每份许可、旁文件和固定来源。网页目录名称不会作为实际字形的替代物。
-
-预览：当前 `FontFace` → 重新读取字节并核对 SHA-256 → 选择 TTC 字体面 → rustybuzz 整形 → ttf-parser 轮廓 → ab_glyph_rasterizer 栅格化 → GPUI 图片。它不通过安装系统字体或按家族名寻找同名字体来模拟预览。字体文件缓存和图片是运行中界面状态，不改变源文件。本机和发现列表、详情共享试字文字、字号及同一图片键；最多四个栅格化任务、两个按需官方读取任务，图片缓存最多 32 项且不超过 96 MiB，只为当前需要的图片保留纹理。当前试字的字符覆盖结论独立于图片缓存，按文件摘要、字体面与试字保存；切页或纹理淘汰不丢失，试字变化则使结论失效并拒收旧代异步结果。缺字来自整形后的 notdef cluster 并映射回原字符，分别记录唯一汉字、英文／拉丁字母及其他字符；失败和未测试独立，不被归为完整。当前仅支持轮廓与默认变量轴，不支持的渲染形式会提示。
-
-字体变更：用户确认 → 范围及文件保护校验 → 备份字节、摘要和注册资料 → 持久操作记录 → 文件 / 注册表 / GDI 变更 → 成功或回滚状态 → Windows 字体变更通知。全局 helper 仅接受已校验的受限请求，在系统 Known Folder 确认的默认资料根下工作，不接受任意安装目标路径。它只支持同一管理员账户的 UAC 确认，不支持标准账户以另一管理员凭据跨账户提权；helper 在普通启动日志处理前分流。
-
-## 存储与一致性
-
-[Store](../crates/font-core/src/store.rs) 使用 SQLite 保存字体元数据、完整许可证据、收藏、分组、扫描位置及设置。证据按来源去重，但保留互相矛盾的有效记录，以便判为信息冲突。应用资料目录与 Windows 字体目录分离；更换资料目录不会迁移系统注册信息。
-
-下载先在同一资料根的暂存目录收集，全部成功才重命名提交；失败不暴露半份家族为完整下载。安装、卸载和替换按物理文件而非字体面执行，TTC / OTC 会一起处理指向同一文件的相关注册项。批量流程先通过 `prepare_batch` 重新读取当前安装和源文件，按物理路径／范围合并，并用 SHA-256 及计划摘要绑定确认内容。清单标记可执行、跳过、阻断及完整影响面；`execute_batch` 再次校验后逐项执行，取消保留已完成项并返回每项结果。安装使用 `FontManager::install_checked`，把确认摘要与实际提交绑定，避免准备后更换源字节。
-
-官方替换先通过应用层 `prepare_replacement` 校验全部新字体面、固定来源与完整许可，默认完整 family／subfamily 与静态／可变身份一致。`prepare_replacement_with_policy` 的显式 `StaticToVariable` 策略允许同样式静态转可变，仍不能跨家族、跨样式；确认单独呈现升级。集合要求所有字体面一一对应，再由平台事务在旧范围备份替换。替换失败恢复旧字节与注册资料，成功可从历史撤回。不保留备份的卸载仍用隔离文件处理失败回滚，但成功后不保留恢复副本，也不提供历史恢复入口。
-
-持久操作状态包括 `Prepared`、`Completed`、`Failed` 和 `RecoveryRequired`。后台恢复逻辑能校验中断记录、撤回安装或恢复卸载；界面根据操作记录状态提供可用的恢复入口。安全失败不承诺对任意外部改动或损坏备份自动修复。
-
-## 网络、线程与错误
-
-扫描、目录刷新、下载和系统操作在工作线程执行，通过事件送回 GPUI；前台显示当前任务和协作取消状态。原生选择器取消产生独立终止事件；取消清除排队的扫描／核查后续任务，避免只解除 busy 却残留选择提示。网络限制 HTTPS 和明确的官方主机 / 仓库 / 路径，不接受跳转到任意服务器；无用户文件上传。取消不是中止系统事务或强杀线程，阻塞读取可能持续到下一次检查或请求超时。
-
-启动错误和 panic 尽量写入资料根的日志。日志可能包含本机路径；发行包和公开问题报告应先排除用户资料。自动化测试主要使用临时文件、模拟后端和本地传输夹具；真实 Windows 字体安装 / 卸载另按隔离验证流程执行。
-
----
-
-## v2 工作区（2.0.0）
-
-`v2/` 是基于第一性原理重构的独立 Rust workspace（`edition = "2024"`），面向 Windows 10/11 x64，采用纯 MIT 依赖链与三模块极简分层：
-
 | 模块 | 职责 | 关键实现 |
 | --- | --- | --- |
-| [fm-core](../v2/crates/fm-core/) | 领域模型、扫描、关系型 SQLite（v3）、4 层核验与压缩静态快照 | `catalog.rs` 透明解压 `v2/assets/catalog-v2.json.gz`（~115 KB，2,154 家族），支持 O(1) 离线 SHA-256 核验、按需单文件流式比对、内嵌 OpenType 版权/商业厂商分流、SHA-256 绑定人工确权与 HTTPS 快照同步 |
-| [fm-platform](../v2/crates/fm-platform/) | Windows 动态激活/停用、用户/全局安装、原子替换与备份恢复 | `AddFontResourceW`/`RemoveFontResourceW` 零系统污染动态激活；统一 `PlatformOp`（`Install`/`Uninstall`/`Replace`/`Restore`）与 `--elevated-op` UAC helper |
-| [fm-app](../v2/crates/fm-app/) | `iced 0.14` 原生桌面界面、DirectWrite 渲染后端与 CLI | `dwrite.rs` 单文件隔离字体集渲染（ClearType、COLR/SVG 彩色字体、可变字体实时轴）；异步扫描与缩略图渲染；内联二次确认与一键撤销/恢复 |
+| [crates/fm-core](../crates/fm-core/) | 领域模型、只读扫描、关系型 SQLite（v3）、4 层核验与压缩静态快照 | `scan.rs` 防符号链接/reparse point 扫描并提取 OpenType 法律元数据；`catalog.rs` 透明解压 `assets/catalog-v2.json.gz`（~120 KB，2,154 家族），支持预计算 `InstalledLookup` O(1) 安装态、按需单文件流式 SHA-256 核验与 HTTPS 快照同步 |
+| [crates/fm-platform](../crates/fm-platform/) | 封装全部 Windows OS 字体副作用 | `AddFontResourceW`/`RemoveFontResourceW` 零污染动态激活；统一 `PlatformOp`（`Install` / `Uninstall` / 原子 `Replace` / `Restore`），全局操作通过 `--elevated-op` UAC helper 并受 TrustedInstaller 保护 |
+| [crates/fm-app](../crates/fm-app/) | `iced 0.14` 原生界面、异步任务编排、DirectWrite 渲染与 CLI | `main.rs`（入口/状态/消息分发）、`ops.rs`（后台扫描/缩略图/装卸/修复/恢复）、`views.rs`（6 个视图与内联二次确认/撤销提示）、`theme.rs`（浅色/深色 Studio 样式）、`dwrite.rs`（单文件隔离字体集 ClearType/COLR/可变轴渲染）、`preview.rs`（零回退缺字检测与软件回退） |
 
-常用命令（在 `v2/` 目录下）：
-- `cargo clippy --all-targets -- -D warnings`
-- `cargo test --all-targets`
-- `cargo run -p fm-app`（CLI 支持 `scan` / `verify` / `catalog-sync <https-url>`）
-- 离线补全官方 SHA-256 指纹：`python v2/tools/build_v2_index.py --hash-mode cjk --workers 8`
+## 4 层核验优先级
+
+`用户 SHA-256 绑定人工确权` → `离线快照 / 本地缓存官方 SHA-256 精确匹配` → `官方目录家族参考（支持按需联网核验或官方原版覆盖修复）` → `内嵌 OpenType 开源线索 / 系统商业厂商分流` → `待确认（外链核查）`。
+
+## 数据存储与安全红线
+
+- 默认数据目录：`%LOCALAPPDATA%\FontManager`（可通过 `FONTMANAGER_DATA_DIR` 隔离），核心库为 `fontmanager2.sqlite3`（列式关系表 + 索引）。
+- 自动化测试与冒烟运行绝不修改真实 `C:\Windows\Fonts` 或系统注册表。
+- 公开文件白名单由 `.gitignore`、`.public-files` 与 `.githooks/pre-commit` / `pre-push` 联合门禁保护。

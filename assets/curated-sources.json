@@ -1,0 +1,106 @@
+{
+  "families": [
+    {
+      "id": "atelier-anchor/smiley-sans",
+      "name": "Smiley Sans",
+      "aliases": ["得意黑", "Smiley Sans Oblique"],
+      "provider": "atelier-anchor",
+      "category": "display",
+      "is_cjk": true,
+      "license_kind": "Ofl",
+      "license_summary": "SIL Open Font License 1.1 · 允许免费商用、嵌入与再分发",
+      "license_url": "https://github.com/atelier-anchor/smiley-sans/blob/main/LICENSE",
+      "source_url": "https://github.com/atelier-anchor/smiley-sans/releases",
+      "files": []
+    },
+    {
+      "id": "be5invis/sarasa-gothic",
+      "name": "Sarasa Gothic",
+      "aliases": ["更纱黑体", "Sarasa Mono SC", "Sarasa UI SC", "Sarasa Gothic SC"],
+      "provider": "be5invis",
+      "category": "monospace",
+      "is_cjk": true,
+      "license_kind": "Ofl",
+      "license_summary": "SIL Open Font License 1.1 · 开源等宽中英混排字体，允许免费商用",
+      "license_url": "https://github.com/be5invis/Sarasa-Gothic/blob/main/LICENSE",
+      "source_url": "https://github.com/be5invis/Sarasa-Gothic/releases",
+      "files": []
+    },
+    {
+      "id": "alibaba/puhuiti",
+      "name": "Alibaba PuHuiTi",
+      "aliases": ["阿里巴巴普惠体", "Alibaba PuHuiTi 3.0", "Alibaba PuHuiTi 2.0"],
+      "provider": "Alibaba",
+      "category": "sans-serif",
+      "is_cjk": true,
+      "license_kind": "FreeCommercial",
+      "license_summary": "阿里巴巴普惠体免费商用授权 · 面向全社会永久免费商用（需遵守官方协议，禁止单独转售或非法用途）",
+      "license_url": "https://fonts.alibabagroup.com/",
+      "source_url": "https://fonts.alibabagroup.com/",
+      "files": []
+    },
+    {
+      "id": "xiaomi/misans",
+      "name": "MiSans",
+      "aliases": ["MiSans", "MiSans VF", "MiSans L3"],
+      "provider": "Xiaomi",
+      "category": "sans-serif",
+      "is_cjk": true,
+      "license_kind": "FreeCommercial",
+      "license_summary": "小米 MiSans 官方免费商用授权 · 允许全社会免费商用（禁止转售或修改后作为字体再分发）",
+      "license_url": "https://hyperos.mi.com/font/zh/",
+      "source_url": "https://hyperos.mi.com/font/zh/",
+      "files": []
+    },
+    {
+      "id": "huawei/harmonyos-sans",
+      "name": "HarmonyOS Sans",
+      "aliases": ["HarmonyOS Sans SC", "鸿蒙黑体"],
+      "provider": "Huawei",
+      "category": "sans-serif",
+      "is_cjk": true,
+      "license_kind": "FreeCommercial",
+      "license_summary": "华为 HarmonyOS Sans 官方免费商用授权 · 允许免费商用（请核对华为开发者官网最新协议）",
+      "license_url": "https://developer.huawei.com/consumer/cn/design/resource/",
+      "source_url": "https://developer.huawei.com/consumer/cn/design/resource/",
+      "files": []
+    },
+    {
+      "id": "rsms/inter",
+      "name": "Inter",
+      "aliases": ["Inter", "Inter Variable"],
+      "provider": "Rasmus Andersson",
+      "category": "sans-serif",
+      "is_cjk": false,
+      "license_kind": "Ofl",
+      "license_summary": "SIL Open Font License 1.1 · 允许免费商用",
+      "license_url": "https://github.com/rsms/inter/blob/master/LICENSE.txt",
+      "source_url": "https://rsms.me/inter/",
+      "files": []
+    },
+    {
+      "id": "jetbrains/jetbrains-mono",
+      "name": "JetBrains Mono",
+      "aliases": ["JetBrains Mono", "JetBrainsMono"],
+      "provider": "JetBrains",
+      "category": "monospace",
+      "is_cjk": false,
+      "license_kind": "Ofl",
+      "license_summary": "SIL Open Font License 1.1 · 允许免费商用",
+      "license_url": "https://github.com/JetBrains/JetBrainsMono/blob/master/LICENSE",
+      "source_url": "https://www.jetbrains.com/lp/mono/",
+      "files": []
+    }
+  ],
+  "alias_enrichments": {
+    "Source Han Sans": ["思源黑体", "思源黑体 CN", "Source Han Sans SC", "Source Han Sans CN"],
+    "Source Han Serif": ["思源宋体", "思源宋体 CN", "Source Han Serif SC", "Source Han Serif CN"],
+    "LXGW WenKai": ["霞鹜文楷", "LXGW WenKai Screen", "LXGW WenKai GB"],
+    "ZCOOL KuaiLe": ["站酷快乐体"],
+    "ZCOOL QingKe HuangYou": ["站酷庆科黄油体"],
+    "ZCOOL XiaoWei": ["站酷小薇LOGO体"],
+    "Ma Shan Zheng": ["马善政毛笔楷书"],
+    "Noto Sans SC": ["思源黑体 Noto", "Noto Sans CJK SC"],
+    "Noto Serif SC": ["思源宋体 Noto", "Noto Serif CJK SC"]
+  }
+}

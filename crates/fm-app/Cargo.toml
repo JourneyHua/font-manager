@@ -1,0 +1,40 @@
+[package]
+name = "fm-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "FontManager"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+fm-core.workspace = true
+fm-platform.workspace = true
+iced = { version = "0.14", features = ["image", "tokio"] }
+tokio = { version = "1", features = ["rt"] }
+rustybuzz = "0.20"
+ab_glyph_rasterizer = "0.1.10"
+rfd = "0.15"
+open = "5"
+
+[build-dependencies]
+embed-resource = "=3.0.12"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Foundation_Numerics",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Imaging",
+    "Win32_System_Com",
+] }

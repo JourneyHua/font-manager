@@ -12,7 +12,7 @@ permissions:
 jobs:
   validate:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,47 +41,8 @@ jobs:
       - name: Run strict Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - name: Run v2 strict Clippy
-        working-directory: v2
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-
-      - name: Test v2 workspace
-        working-directory: v2
+      - name: Test workspace
         run: cargo test --workspace --all-targets --locked
 
-      - name: Build the Windows app
-        run: cargo build --locked -p font-app --target x86_64-pc-windows-msvc
-
-      - name: Test all crates and run app verification
-        id: test
-        shell: pwsh
-        run: >-
-          pwsh -NoProfile -File .\scripts\test.ps1
-          -IncludeApp
-          -Executable .\target\x86_64-pc-windows-msvc\debug\FontManager.exe
-          -OutputDirectory "$env:RUNNER_TEMP\fontmanager-verification"
-
-      - name: Show Cargo test log tails on failure
-        if: failure() && steps.test.outcome == 'failure'
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP 'fontmanager-verification'
-          if (Test-Path -LiteralPath $root) {
-            Get-ChildItem -LiteralPath $root -Recurse -Filter 'cargo-tests.*.log' -File | ForEach-Object {
-              Write-Host "----- $($_.Name) -----"
-              Get-Content -LiteralPath $_.FullName -Tail 200
-            }
-          } else {
-            Write-Host 'No Cargo test logs were produced.'
-          }
-
-      - name: Upload Cargo test logs on failure
-        if: failure() && steps.test.outcome == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: cargo-test-logs
-          path: ${{ runner.temp }}/fontmanager-verification/*/cargo-tests.*.log
-          if-no-files-found: ignore
-
-      # Hosted runners are not an isolated, user-approved environment for font
-      # mutations. Never add install/uninstall, UAC, or desktop UI smoke here.
+      - name: Build Windows binary
+        run: cargo build --locked -p fm-app --target x86_64-pc-windows-msvc
