@@ -24,6 +24,9 @@ ab_glyph_rasterizer = "0.1.10"
 rfd = "0.15"
 open = "5"
 
+[build-dependencies]
+embed-resource = "=3.0.12"
+
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = [
     "Foundation_Numerics",

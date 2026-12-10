@@ -25,6 +25,7 @@ use std::{
 };
 
 const DEFAULT_SAMPLE: &str = "字里行间，皆有风景。The quick brown fox 0123456789";
+const APP_ICON_PNG: &[u8] = include_bytes!("../resources/app-icon.png");
 const INITIAL_VISIBLE_LIMIT: usize = 36;
 const MAX_THUMB_CACHE: usize = 256;
 const MAX_DETAIL_CACHE: usize = 48;
@@ -110,15 +111,20 @@ fn main() -> Result<()> {
         }
     }
 
+    let window_icon = iced::window::icon::from_file_data(APP_ICON_PNG, None).ok();
     iced::application(
         FontManagerApp::new,
         FontManagerApp::update,
         FontManagerApp::view,
     )
-    .title("字集 FontManager 2.0 (Native Rust)")
+    .title("字集 FontManager 2.0")
     .default_font(iced::Font::with_name("Microsoft YaHei"))
     .theme(FontManagerApp::theme)
-    .window_size((1360.0, 860.0))
+    .window(iced::window::Settings {
+        size: iced::Size::new(1360.0, 860.0),
+        icon: window_icon,
+        ..Default::default()
+    })
     .run()
     .map_err(|e| anyhow::anyhow!("GUI 启动失败: {e}"))
 }

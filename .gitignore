@@ -133,6 +133,10 @@
 !/v2/assets/catalog-v2.json.gz
 !/v2/assets/curated-sources.json
 !/v2/crates/fm-app/Cargo.toml
+!/v2/crates/fm-app/build.rs
+!/v2/crates/fm-app/resources/app-icon.ico
+!/v2/crates/fm-app/resources/app-icon.png
+!/v2/crates/fm-app/resources/app.rc
 !/v2/crates/fm-app/src/dwrite.rs
 !/v2/crates/fm-app/src/main.rs
 !/v2/crates/fm-app/src/preview.rs
