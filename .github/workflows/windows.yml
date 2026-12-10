@@ -41,6 +41,14 @@ jobs:
       - name: Run strict Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
+      - name: Run v2 strict Clippy
+        working-directory: v2
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test v2 workspace
+        working-directory: v2
+        run: cargo test --workspace --all-targets --locked
+
       - name: Build the Windows app
         run: cargo build --locked -p font-app --target x86_64-pc-windows-msvc
 
