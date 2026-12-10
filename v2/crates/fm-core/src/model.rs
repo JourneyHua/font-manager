@@ -284,7 +284,7 @@ impl AppPaths {
                 std::env::var_os("LOCALAPPDATA")
                     .map(PathBuf::from)
                     .unwrap_or_else(std::env::temp_dir)
-                    .join("FontManager2")
+                    .join("FontManager")
             });
         Self::new(base)
     }

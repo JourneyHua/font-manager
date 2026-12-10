@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 #[cfg(windows)]
 mod dwrite;
 mod preview;
@@ -25,6 +27,8 @@ use std::{
 };
 
 const DEFAULT_SAMPLE: &str = "字里行间，皆有风景。The quick brown fox 0123456789";
+const DEFAULT_SYNC_URL: &str =
+    "https://raw.githubusercontent.com/JourneyHua/font-manager/main/v2/assets/catalog-v2.json.gz";
 const APP_ICON_PNG: &[u8] = include_bytes!("../resources/app-icon.png");
 const INITIAL_VISIBLE_LIMIT: usize = 36;
 const MAX_THUMB_CACHE: usize = 256;
@@ -396,7 +400,7 @@ impl FontManagerApp {
             selected_axes: Vec::new(),
             axis_values: HashMap::new(),
             new_collection_name: String::new(),
-            sync_url: String::new(),
+            sync_url: DEFAULT_SYNC_URL.into(),
             status_line: if needs_initial_scan {
                 "正在首次扫描本机字体…".into()
             } else {

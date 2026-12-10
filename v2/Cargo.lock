@@ -1147,7 +1147,7 @@ dependencies = [
 
 [[package]]
 name = "fm-app"
-version = "2.0.0-alpha.1"
+version = "2.0.0"
 dependencies = [
  "ab_glyph_rasterizer",
  "anyhow",
@@ -1168,7 +1168,7 @@ dependencies = [
 
 [[package]]
 name = "fm-core"
-version = "2.0.0-alpha.1"
+version = "2.0.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1185,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "fm-platform"
-version = "2.0.0-alpha.1"
+version = "2.0.0"
 dependencies = [
  "anyhow",
  "chrono",

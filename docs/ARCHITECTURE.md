@@ -51,7 +51,7 @@ FontManager 是 Rust workspace 中的原生 Windows 桌面应用，UI 由 `gpui-
 
 ---
 
-## v2 工作区（2.0.0-alpha.1）
+## v2 工作区（2.0.0）
 
 `v2/` 是基于第一性原理重构的独立 Rust workspace（`edition = "2024"`），面向 Windows 10/11 x64，采用纯 MIT 依赖链与三模块极简分层：
 
