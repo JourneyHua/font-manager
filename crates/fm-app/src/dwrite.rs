@@ -1,14 +1,14 @@
 //! Windows DirectWrite + Direct2D + WIC exact-file font renderer.
 //! Supports:
-//! - Zero-install exact-file loading via IDWriteFontSetBuilder1::AddFontFile
+//! - Exact collection index via IDWriteFontFaceReference
 //! - ClearType native antialiasing on opaque canvas
 //! - Color fonts (COLR / CPAL / SVG / Bitmap emoji) via D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT
-//! - Live variable font axes via IDWriteTextFormat3::SetFontAxisValues
+//! - Per-run variable font axes via IDWriteTextLayout4::SetFontAxisValues
 
 #![cfg(windows)]
 
+use crate::preview::{Run, Spec};
 use anyhow::{Context, Result, ensure};
-use std::path::Path;
 use windows::{
     Win32::{
         Graphics::{
@@ -22,9 +22,12 @@ use windows::{
             },
             DirectWrite::{
                 DWRITE_FACTORY_TYPE_SHARED, DWRITE_FONT_AXIS_TAG, DWRITE_FONT_AXIS_VALUE,
-                DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT_REGULAR,
-                DWRITE_TEXT_METRICS, DWriteCreateFactory, IDWriteFactory5, IDWriteFontCollection,
-                IDWriteTextFormat3,
+                DWRITE_FONT_SIMULATIONS_NONE, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL,
+                DWRITE_FONT_WEIGHT_REGULAR, DWRITE_LINE_SPACING_METHOD_UNIFORM,
+                DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING,
+                DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TEXT_METRICS, DWRITE_TEXT_RANGE,
+                DWriteCreateFactory, IDWriteFactory5, IDWriteFontCollection, IDWriteTextLayout2,
+                IDWriteTextLayout4,
             },
             Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM,
             Imaging::{
@@ -34,6 +37,7 @@ use windows::{
         },
         System::Com::{
             CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
+            CoUninitialize,
         },
     },
     core::{HSTRING, Interface},
@@ -52,30 +56,9 @@ fn make_axis_tag(tag: [u8; 4]) -> DWRITE_FONT_AXIS_TAG {
     DWRITE_FONT_AXIS_TAG(u32::from_le_bytes(tag))
 }
 
-pub fn render_directwrite(
-    path: &Path,
-    family_name: &str,
-    text: &str,
-    font_size: f32,
-    max_width: u32,
-    dark: bool,
-    variations: &[([u8; 4], f32)],
-) -> Result<DirectWriteBitmap> {
-    ensure!(path.is_file(), "字体文件不存在：{}", path.display());
-    let sample = if text.trim().is_empty() {
-        "字里行间，皆有风景。Abc 0123"
-    } else {
-        text
-    };
-    let width = max_width.clamp(320, 1200);
-
+fn collection(dw_factory: &IDWriteFactory5, run: &Run) -> Result<(IDWriteFontCollection, String)> {
+    let path = &run.face.path;
     unsafe {
-        // Safe to call per-thread; ignore RPC_E_CHANGED_MODE if already initialized on STA.
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-
-        let dw_factory: IDWriteFactory5 =
-            DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED).context("DWriteCreateFactory 失败")?;
-
         let font_file = dw_factory
             .CreateFontFileReference(&HSTRING::from(path.as_os_str()), None)
             .context("DirectWrite 加载字体文件失败")?;
@@ -83,10 +66,18 @@ pub fn render_directwrite(
         let builder = dw_factory
             .CreateFontSetBuilder()
             .context("CreateFontSetBuilder 失败")?;
-        builder
-            .AddFontFile(&font_file)
-            .context("AddFontFile 到自定义字体集失败")?;
+        let reference = dw_factory.CreateFontFaceReference(
+            &font_file,
+            run.face.face_index,
+            DWRITE_FONT_SIMULATIONS_NONE,
+        )?;
+        builder.AddFontFaceReference2(&reference)?;
         let font_set = builder.CreateFontSet().context("CreateFontSet 失败")?;
+        ensure!(
+            font_set.GetFontCount() == 1
+                && font_set.GetFontFaceReference(0)?.GetFontFaceIndex() == run.face.face_index,
+            "字面序号不一致"
+        );
         let collection1 = dw_factory
             .CreateFontCollectionFromFontSet(&font_set)
             .context("CreateFontCollectionFromFontSet 失败")?;
@@ -104,15 +95,41 @@ pub fn render_directwrite(
                     names.GetString(0, &mut buf).ok()?;
                     Some(String::from_utf16_lossy(&buf[..len]))
                 })
-                .unwrap_or_else(|| family_name.to_string())
+                .unwrap_or_else(|| run.face.family.clone())
         } else {
-            family_name.to_string()
+            run.face.family.clone()
         };
+        Ok((collection, resolved_family))
+    }
+}
+struct Apartment;
+impl Drop for Apartment {
+    fn drop(&mut self) {
+        unsafe { CoUninitialize() }
+    }
+}
+pub fn render_directwrite(spec: &Spec, runs: &[Run]) -> Result<DirectWriteBitmap> {
+    let width = spec.width.clamp(180, 2560);
+    let font_size = spec.layout.size;
+    unsafe {
+        let _apartment = CoInitializeEx(None, COINIT_MULTITHREADED)
+            .is_ok()
+            .then(|| Apartment);
+        let dw_factory: IDWriteFactory5 = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?;
+        let mut sets = std::collections::HashMap::new();
+        for run in runs {
+            if !sets.contains_key(&run.face.id) {
+                sets.insert(&run.face.id, collection(&dw_factory, run)?);
+            }
+        }
+        let (first, resolved_family) = sets
+            .get(&runs.first().context("文案为空")?.face.id)
+            .context("未找到字面")?;
 
         let text_format = dw_factory
             .CreateTextFormat(
                 &HSTRING::from(resolved_family.as_str()),
-                &collection,
+                first,
                 DWRITE_FONT_WEIGHT_REGULAR,
                 DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH_NORMAL,
@@ -121,30 +138,63 @@ pub fn render_directwrite(
             )
             .context("CreateTextFormat 失败")?;
 
-        if !variations.is_empty()
-            && let Ok(fmt3) = text_format.cast::<IDWriteTextFormat3>()
-        {
-            let axis_values: Vec<DWRITE_FONT_AXIS_VALUE> = variations
-                .iter()
-                .map(|(tag, val)| DWRITE_FONT_AXIS_VALUE {
-                    axisTag: make_axis_tag(*tag),
-                    value: *val,
-                })
-                .collect();
-            let _ = fmt3.SetFontAxisValues(&axis_values);
-        }
-
-        let wide_text: Vec<u16> = sample.encode_utf16().collect();
+        let line = font_size * spec.layout.leading;
+        text_format.SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM, line, line * 0.77)?;
+        text_format.SetTextAlignment(match spec.layout.align {
+            1 => DWRITE_TEXT_ALIGNMENT_CENTER,
+            2 => DWRITE_TEXT_ALIGNMENT_TRAILING,
+            _ => DWRITE_TEXT_ALIGNMENT_LEADING,
+        })?;
+        let wide_text: Vec<u16> = spec.layout.text.encode_utf16().collect();
         let layout_w = (width as f32 - PADDING * 2.0).max(64.0);
         let text_layout = dw_factory
-            .CreateTextLayout(&wide_text, &text_format, layout_w, 900.0)
+            .CreateTextLayout(&wide_text, &text_format, layout_w, 4096.0)
             .context("CreateTextLayout 失败")?;
+        let layout2: IDWriteTextLayout2 = text_layout.cast()?;
+        let empty = dw_factory
+            .CreateFontFallbackBuilder()?
+            .CreateFontFallback()?;
+        layout2.SetFontFallback(&empty)?;
+        layout2.SetCharacterSpacing(
+            0.,
+            spec.layout.tracking,
+            0.,
+            DWRITE_TEXT_RANGE {
+                startPosition: 0,
+                length: wide_text.len() as u32,
+            },
+        )?;
+        let mut start = 0;
+        for run in runs {
+            let (fonts, name) = &sets[&run.face.id];
+            let len = run.text.encode_utf16().count() as u32;
+            let range = DWRITE_TEXT_RANGE {
+                startPosition: start,
+                length: len,
+            };
+            start += len;
+            text_layout.SetFontCollection(fonts, range)?;
+            text_layout.SetFontFamilyName(&HSTRING::from(name.as_str()), range)?;
+            if !run.axes.is_empty() {
+                let axes: Vec<_> = run
+                    .axes
+                    .iter()
+                    .map(|&(tag, value)| DWRITE_FONT_AXIS_VALUE {
+                        axisTag: make_axis_tag(tag),
+                        value,
+                    })
+                    .collect();
+                text_layout
+                    .cast::<IDWriteTextLayout4>()?
+                    .SetFontAxisValues(&axes, range)?;
+            }
+        }
 
         let mut metrics = DWRITE_TEXT_METRICS::default();
         text_layout
             .GetMetrics(&mut metrics)
             .context("GetMetrics 失败")?;
-        let height = ((metrics.height + PADDING * 2.0).ceil() as u32).clamp(64, 900);
+        let height = ((metrics.height + PADDING * 2.0).ceil() as u32).clamp(64, spec.height);
 
         let wic_factory: IWICImagingFactory =
             CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)
@@ -176,37 +226,14 @@ pub fn render_directwrite(
 
         rt.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE);
 
-        let (bg_color, fg_color) = if dark {
-            (
-                D2D1_COLOR_F {
-                    r: 28.0 / 255.0,
-                    g: 31.0 / 255.0,
-                    b: 38.0 / 255.0,
-                    a: 1.0,
-                },
-                D2D1_COLOR_F {
-                    r: 240.0 / 255.0,
-                    g: 242.0 / 255.0,
-                    b: 246.0 / 255.0,
-                    a: 1.0,
-                },
-            )
-        } else {
-            (
-                D2D1_COLOR_F {
-                    r: 1.0,
-                    g: 1.0,
-                    b: 1.0,
-                    a: 1.0,
-                },
-                D2D1_COLOR_F {
-                    r: 28.0 / 255.0,
-                    g: 32.0 / 255.0,
-                    b: 46.0 / 255.0,
-                    a: 1.0,
-                },
-            )
+        let color = |[r, g, b]: [u8; 3]| D2D1_COLOR_F {
+            r: r as f32 / 255.,
+            g: g as f32 / 255.,
+            b: b as f32 / 255.,
+            a: 1.,
         };
+        let (bg, fg) = spec.colors();
+        let (bg_color, fg_color) = (color(bg), color(fg));
 
         let brush = rt
             .CreateSolidColorBrush(&fg_color, None)

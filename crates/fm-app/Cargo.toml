@@ -14,15 +14,19 @@ anyhow.workspace = true
 chrono.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sha2.workspace = true
 fm-core.workspace = true
 fm-platform.workspace = true
-iced = { version = "0.14", features = ["image", "tokio"] }
-tokio = { version = "1", features = ["rt"] }
+iced = { version = "0.14", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "image-without-codecs", "tokio", "svg", "advanced"] }
 rustybuzz = "0.20"
+unicode-segmentation = "1.13"
 ab_glyph_rasterizer = "0.1.10"
 rfd = "0.15"
 open = "5"
+tray-icon = { version = "0.27", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+tempfile = "3"
 
 [build-dependencies]
 embed-resource = "=3.0.12"

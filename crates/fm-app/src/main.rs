@@ -1,1563 +1,1258 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
-#[cfg(windows)]
+mod bench;
 mod dwrite;
+mod manage;
 mod ops;
+mod panels;
 mod preview;
 mod theme;
+mod tray;
 mod views;
+mod workspace;
 
-use anyhow::Result;
-use chrono::Utc;
+use anyhow::{Context, Result};
 use fm_core::{
-    AppPaths, AttestationKind, CachedVerifiedHash, CatalogIndex, Collection, FontFace, FontOrigin,
-    InstallRelation, InstalledLookup, OperationEntry, Store, UserAttestation, VerificationResult,
-    VerifyStatus, scan_paths,
+    AppPaths, AttestationKind, CatalogIndex, Instance, Library, Project, Store, Workspace,
+    evidence::{Evidence, Grant, Scope},
+    project::{self, Typeset},
 };
-use fm_platform::{InstallScope, PlatformOp};
-use iced::{Task, Theme, widget::image};
-use preview::{GlyphCoverage, RenderBackend, VariationAxisInfo};
+use iced::{
+    Subscription, Task, keyboard,
+    widget::{operation, text_editor},
+    window,
+};
+use ops::{Event, Picture};
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     path::PathBuf,
-    sync::atomic::AtomicBool,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, AtomicU64},
+        mpsc,
+    },
+    time::{Duration, Instant},
 };
-
-const DEFAULT_SAMPLE: &str = "字里行间，皆有风景。The quick brown fox 0123456789";
-const DEFAULT_SYNC_URL: &str =
-    "https://raw.githubusercontent.com/JourneyHua/font-manager/main/assets/catalog-v2.json.gz";
-const APP_ICON_PNG: &[u8] = include_bytes!("../resources/app-icon.png");
-const INITIAL_VISIBLE_LIMIT: usize = 36;
-const MAX_THUMB_CACHE: usize = 256;
-const MAX_DETAIL_CACHE: usize = 48;
+use workspace::{Coverage, Page, Row, Ui, View};
+const ICON: &[u8] = include_bytes!("../resources/app-icon.png");
 
 fn main() -> Result<()> {
-    let args: Vec<String> = std::env::args().collect();
-
-    // Elevated UAC helper entry point
-    if args.get(1).map(|s| s.as_str()) == Some("--elevated-op")
-        && let Some(req_path) = args.get(2)
-    {
-        return fm_platform::run_elevated_helper(std::path::Path::new(req_path));
-    }
-
-    // Minimal CLI entry points for scripting & verification
-    if let Some(cmd) = args.get(1).map(|s| s.as_str()) {
-        match cmd {
-            "scan" => {
-                let paths = AppPaths::discover();
-                let store = Store::open(&paths)?;
-                let mut roots = fm_platform::standard_scan_roots();
-                for folder in store.folders()? {
-                    roots.push((folder, FontOrigin::Folder));
-                }
-                let report = scan_paths(&roots, &AtomicBool::new(false));
-                store.upsert_fonts(&report.faces)?;
-                println!(
-                    "Scanned {} faces ({} issues)",
-                    report.faces.len(),
-                    report.issues.len()
-                );
-                return Ok(());
+    if let Some(cmd) = std::env::args().nth(1) {
+        if cmd == "--global-font-change" {
+            let args: Vec<_> = std::env::args().skip(2).collect();
+            anyhow::ensure!(args.len() == 2, "装卸参数无效");
+            let result = fm_platform::install::elevated(&args[0], std::path::Path::new(&args[1]));
+            if let Err(e) = &result {
+                rfd::MessageDialog::new()
+                    .set_title("字集 · 所有用户字体操作")
+                    .set_description(format!("{e:#}"))
+                    .set_level(rfd::MessageLevel::Error)
+                    .show();
             }
-            "verify" => {
-                let paths = AppPaths::discover();
-                let store = Store::open(&paths)?;
-                let catalog = CatalogIndex::load(&paths)?;
-                let verified_hashes = store.load_verified_hashes()?;
-                let attestations = store.load_attestations()?;
-                let faces = store.load_fonts()?;
-                let (
-                    mut attested,
-                    mut verified,
-                    mut reference,
-                    mut open_hint,
-                    mut commercial,
-                    mut unknown,
-                ) = (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
-                for f in &faces {
-                    match catalog
-                        .verify_face_full(f, &verified_hashes, &attestations)
-                        .status
-                    {
-                        VerifyStatus::UserAttested(_) => attested += 1,
-                        VerifyStatus::VerifiedOfficial => verified += 1,
-                        VerifyStatus::ReferenceMatch => reference += 1,
-                        VerifyStatus::EmbeddedOpenHint => open_hint += 1,
-                        VerifyStatus::CommercialSystem => commercial += 1,
-                        VerifyStatus::Unknown => unknown += 1,
-                    }
-                }
-                println!(
-                    "4-Layer offline verify (total={}): attested={}, verified_sha256={}, reference={}, embedded_open_hint={}, commercial_system={}, unknown={}",
-                    faces.len(),
-                    attested,
-                    verified,
-                    reference,
-                    open_hint,
-                    commercial,
-                    unknown
-                );
-                return Ok(());
-            }
-            "catalog-sync" => {
-                let url = args
-                    .get(2)
-                    .ok_or_else(|| anyhow::anyhow!("用法: FontManager catalog-sync <https-url>"))?;
-                let paths = AppPaths::discover();
-                let index = CatalogIndex::sync_from_url(&paths, url)?;
-                println!(
-                    "Synced snapshot {} ({} families, {} sha256 fingerprints)",
-                    index.snapshot.snapshot_id,
-                    index.snapshot.families.len(),
-                    index.verified_fingerprint_count()
-                );
-                return Ok(());
-            }
-            _ => {}
+            return result;
         }
+        if cmd != "benchmark-ui" {
+            return bench::cli(&cmd);
+        }
+        anyhow::ensure!(
+            std::env::var_os("FONTMANAGER_DATA_DIR").is_some(),
+            "窗口基准要求设置隔离数据目录"
+        );
     }
-
-    let window_icon = iced::window::icon::from_file_data(APP_ICON_PNG, None).ok();
-    iced::application(
-        FontManagerApp::new,
-        FontManagerApp::update,
-        FontManagerApp::view,
-    )
-    .title("字集 FontManager 2.0")
-    .default_font(iced::Font::with_name("Microsoft YaHei"))
-    .theme(FontManagerApp::theme)
-    .window(iced::window::Settings {
-        size: iced::Size::new(1360.0, 860.0),
-        icon: window_icon,
-        ..Default::default()
-    })
-    .run()
-    .map_err(|e| anyhow::anyhow!("GUI 启动失败: {e}"))
+    let _ = bench::START.set(Instant::now());
+    if std::env::var_os("WGPU_BACKEND").is_none() {
+        // SAFETY: Windows-only process, before starting the GUI or any worker.
+        unsafe { std::env::set_var("WGPU_BACKEND", "dx12") };
+    }
+    // Initialize iced's shared font database while the window compositor starts.
+    std::thread::spawn(|| {
+        iced::advanced::graphics::text::font_system();
+    });
+    let icon = image::load_from_memory(ICON)?.into_rgba8();
+    let (width, height) = icon.dimensions();
+    iced::application(App::boot, App::update, App::view)
+        .title("字集  FontManager 3.0")
+        .subscription(App::subscriptions)
+        .theme(App::theme)
+        .default_font(iced::Font::with_name("Microsoft YaHei UI"))
+        .window(window::Settings {
+            size: iced::Size::new(1380., 900.),
+            min_size: Some(iced::Size::new(700., 520.)),
+            exit_on_close_request: false,
+            icon: window::icon::from_rgba(icon.into_raw(), width, height).ok(),
+            ..Default::default()
+        })
+        .run()
+        .map_err(|e| anyhow::anyhow!("启动失败 {e}"))
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum NavTab {
-    Local,
-    Discover,
-    Collections,
-    Favorites,
-    History,
-    Settings,
+#[derive(Debug, Clone, Copy)]
+enum Field {
+    Name,
+    Rename,
+    Version,
+    Client,
+    Purpose,
+    Note,
+    Expires,
+    GrantUse,
+    Template,
+    Ink,
+    Paper,
+    Url,
 }
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum LicenseFilter {
-    All,
-    CommercialOk,
-    VerifiedOnly,
-    CommercialSystem,
-    UnknownOnly,
+#[derive(Debug, Clone, Copy)]
+enum Param {
+    Size,
+    Leading,
+    Tracking,
+    Left,
+    Right,
 }
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum CoverageFilter {
-    All,
-    Complete,
-    MissingCjk,
+#[derive(Debug, Clone)]
+enum Drag {
+    Font(String),
+    Candidate(usize),
 }
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum DiscoverInstallFilter {
-    All,
-    Installed,
-    OtherVersion,
-    NotInstalled,
-}
-
 #[derive(Clone, Debug)]
-struct ScanOutput {
-    faces: Vec<FontFace>,
-    issues: usize,
-    label: String,
+enum Confirm {
+    Changes(String),
+    ClearBackup(usize),
+    Delete(String),
+    ClearCache,
+    Prune,
+    Freeze(String),
+    RemoveGrant(usize),
+}
+#[derive(Debug, Clone)]
+enum Msg {
+    Tick,
+    Frame(Instant),
+    Window(window::Id, window::Event),
+    System(iced::theme::Mode),
+    Key(keyboard::Key, bool),
+    Release,
+    UndoText(bool),
+    Go(Page),
+    ToggleNav,
+    ToggleInspector,
+    ToggleDetails,
+    ToggleLayout,
+    Theme(u8),
+    Mode(View),
+    Search(String),
+    Coverage(u8),
+    Evidence(u8),
+    Sort,
+    Scroll(f32, f32),
+    CompareScroll(f32),
+    Select(String),
+    Expand(String),
+    Favorite(String),
+    Compare(String),
+    RemoveCompare(usize),
+    CompareOrder,
+    EditInstance(usize),
+    ApplyInstance(usize),
+    Drag(Drag),
+    DropCompare(usize),
+    DropProject(String),
+    Undo,
+    Full,
+    Set(Param, f32),
+    Text(text_editor::Action),
+    Align(u8),
+    Preset(String),
+    SaveTemplate,
+    Pair(u8),
+    Axis([u8; 4], f32),
+    Reset,
+    Edit(Field, String),
+    ProjectInstance(Instance),
+    RemoveInstance(usize),
+    ResetColors,
+    Folder(bool),
+    Forget(PathBuf),
+    Scan(bool),
+    CancelScan,
+    Open(PathBuf),
+    Link(String),
+    Manage(manage::Action),
+    SourceUpdate,
+    ExportSources,
+    ShowSource(usize),
+    Create,
+    Current(Option<String>),
+    ToggleProject(String, String),
+    CopyProject(String),
+    Rename,
+    Archive(String),
+    Snapshot,
+    Restore(usize),
+    Activate(String),
+    StopAll,
+    EnableProject(String),
+    RestoreSession,
+    AutoRestore,
+    Quit,
+    Recheck,
+    GrantKind(AttestationKind),
+    GrantScope(u8),
+    SaveGrant,
+    Attach,
+    GrantPanel,
+    Import,
+    CheckBackup(usize, bool),
+    Confirm(Confirm),
+    Accept,
+    Cancel,
+    Sync,
+    Cjk,
+    Family(usize),
+    Download(usize, usize, bool),
+    More,
+    CloseNotice,
 }
 
-#[derive(Clone, Debug)]
-enum PendingDanger {
-    Uninstall {
-        font_id: String,
-        font_name: String,
-        scope: InstallScope,
-    },
-    BatchUninstall {
-        count: usize,
-    },
-    Repair {
-        font_id: String,
-        font_name: String,
-    },
+#[derive(Default)]
+struct Form {
+    name: String,
+    rename: String,
+    version: String,
+    template: String,
+    grant: Grant,
+    scope: u8,
+    url: String,
 }
-
-#[derive(Clone, Debug)]
-enum UndoAction {
-    ToggleFavorite(String),
-    ToggleActivate(String),
-    ToggleCollectionMember(String, String),
-    RestoreBackup {
-        backup_source: PathBuf,
-        original_target: PathBuf,
-        scope: InstallScope,
-    },
-}
-
-#[derive(Clone, Debug)]
-struct Toast {
-    message: String,
-    undo_label: Option<String>,
-    undo: Option<UndoAction>,
-}
-
-#[derive(Clone, Debug)]
-enum Message {
-    SwitchTab(NavTab),
-    SearchChanged(String),
-    SampleChanged(String),
-    FontSizeChanged(f32),
-    LicenseFilterChanged(LicenseFilter),
-    CoverageFilterChanged(CoverageFilter),
-    DiscoverInstallFilterChanged(DiscoverInstallFilter),
-    ToggleDiscoverCjkOnly,
-    ToggleSelectionMode,
-    ToggleTechDetails,
-    ToggleAttestationEditor,
-    RequestDanger(PendingDanger),
-    CancelDanger,
-    ConfirmDanger,
-    DismissToast,
-    RunUndo(UndoAction),
-    RestoreOperation {
-        backup_source: PathBuf,
-        original_target: PathBuf,
-        scope: InstallScope,
-    },
-    ToggleCheckDiscover(String),
-    SelectAllDiscoverVisible,
-    ClearDiscoverSelection,
-    BatchDiscoverInstall,
-    BatchDiscoverRepair,
-    LoadMoreDiscover,
-    ToggleDark,
-    Rescan,
-    AddFolder,
-    ScanFinished(ScanOutput),
-    SelectFont(String),
-    ToggleCheckFont(String),
-    SelectAllVisible,
-    ClearSelection,
-    BatchActivate(bool),
-    BatchInstallUser,
-    DiscoverInstallFamily(String),
-    DiscoverRepairFamily(String),
-    AsyncCatalogOpFinished {
-        ok: bool,
-        message: String,
-        undo: Option<(String, UndoAction)>,
-    },
-    LoadMoreFonts,
-    AxisChanged([u8; 4], f32),
-    ResetAxes,
-    ThumbRendered {
-        generation: u64,
-        font_id: String,
-        result: std::result::Result<(image::Handle, GlyphCoverage), String>,
-    },
-    DetailRendered {
-        generation: u64,
-        cache_key: String,
-        font_id: String,
-        result: std::result::Result<(image::Handle, GlyphCoverage), String>,
-    },
-    ToggleFavorite(String),
-    ToggleActivateFont(String),
-    InstallFont(String, InstallScope),
-    NewCollectionNameChanged(String),
-    CreateCollection,
-    ToggleCollectionActive(String),
-    ToggleFontInCollection(String, String),
-    OpenUrl(String),
-    VerifyOnDemand(String),
-    OnDemandFinished {
-        font_name: String,
-        result: std::result::Result<Option<CachedVerifiedHash>, String>,
-    },
-    AttestationNoteChanged(String),
-    SaveAttestation(String, AttestationKind),
-    ClearAttestation(String),
-    SyncUrlChanged(String),
-    SyncCatalogSnapshot,
-}
-
-struct FontManagerApp {
+struct App {
+    manage: manage::State,
     paths: AppPaths,
     store: Store,
-    catalog: CatalogIndex,
-    fonts: Vec<FontFace>,
-    installed_lookup: InstalledLookup,
-    favorites: HashSet<String>,
-    collections: Vec<Collection>,
-    collection_members: HashMap<String, HashSet<String>>,
-    operations: Vec<OperationEntry>,
-    verified_hashes: HashMap<String, CachedVerifiedHash>,
-    attestations: HashMap<String, UserAttestation>,
-    verifying_on_demand: bool,
-    attestation_note: String,
-    show_tech_details: bool,
-    show_attestation_editor: bool,
-    pending_danger: Option<PendingDanger>,
-    toast: Option<Toast>,
-
-    tab: NavTab,
-    search: String,
-    sample: String,
-    font_size: f32,
-    visible_limit: usize,
-    license_filter: LicenseFilter,
-    coverage_filter: CoverageFilter,
-    discover_install_filter: DiscoverInstallFilter,
-    discover_cjk_only: bool,
-    discover_visible_limit: usize,
-    render_backend: RenderBackend,
-    dark: bool,
+    catalog: Arc<CatalogIndex>,
+    w: Workspace,
+    ui: Ui,
+    lib: Arc<Library>,
+    rows: Vec<Row>,
+    verified: HashSet<String>,
+    registered: std::collections::BTreeSet<String>,
+    evidence: HashMap<String, Evidence>,
+    width: f32,
+    height: f32,
+    viewport: f32,
+    compare_pos: f32,
+    pinned: bool,
+    full: bool,
+    system_dark: bool,
+    editor: text_editor::Content,
+    form: Form,
+    axes: Vec<preview::VariationAxisInfo>,
+    layout_panel: bool,
+    grant_panel: bool,
+    drag: Option<Drag>,
+    confirm: Option<Confirm>,
+    coverage: HashMap<String, Coverage>,
+    generation: Arc<AtomicU64>,
+    due: Option<Instant>,
+    checking: bool,
+    cache: HashMap<String, Picture>,
+    pending: HashSet<String>,
+    queue: VecDeque<String>,
+    cache_bytes: usize,
+    paint_gen: u64,
+    workers: usize,
+    dirty: bool,
+    save_at: Instant,
+    undo: VecDeque<(Workspace, Ui)>,
+    past: VecDeque<String>,
+    future: Vec<String>,
+    bench: Option<bench::UiBench>,
+    tx: mpsc::Sender<Event>,
+    rx: mpsc::Receiver<Event>,
+    last_scan: Instant,
     scanning: bool,
-    busy_catalog_op: bool,
-    selection_mode: bool,
-    selected_font_id: Option<String>,
-    checked_fonts: HashSet<String>,
-    checked_discover: HashSet<String>,
-    selected_axes: Vec<VariationAxisInfo>,
-    axis_values: HashMap<[u8; 4], f32>,
-    new_collection_name: String,
-    sync_url: String,
-    status_line: String,
-
-    sample_gen: u64,
-    thumb_cache: HashMap<String, (image::Handle, GlyphCoverage)>,
-    thumb_order: VecDeque<String>,
-    pending_thumbs: HashSet<String>,
-    thumb_errors: HashMap<String, String>,
-
-    detail_cache: HashMap<String, (image::Handle, GlyphCoverage)>,
-    detail_order: VecDeque<String>,
-    pending_details: HashSet<String>,
-    coverage_by_font: HashMap<String, GlyphCoverage>,
+    scan_again: bool,
+    force_again: bool,
+    checked_at: Option<chrono::NaiveDate>,
+    cancel: Arc<AtomicBool>,
+    initial: bool,
+    session: Arc<Mutex<fm_platform::Session<fm_platform::Windows>>>,
+    active: fm_platform::Status,
+    changing: bool,
+    quitting: bool,
+    reconcile_again: bool,
+    tray: Option<tray::Tray>,
+    window: Option<window::Id>,
+    hidden: bool,
+    restored: bool,
+    status: String,
+    notice: String,
+    busy: bool,
+    usage: [u64; 3],
+    online_family: Option<usize>,
+    online_preview: Option<String>,
+    limit: usize,
 }
-
-impl FontManagerApp {
-    fn new() -> (Self, Task<Message>) {
-        let paths = AppPaths::discover();
-        let store = Store::open(&paths).expect("open sqlite store");
-        let catalog = CatalogIndex::load(&paths).expect("load catalog");
-        let fonts = store.load_fonts().unwrap_or_default();
-        let installed_lookup = InstalledLookup::from_faces(&fonts);
-        let favorites = store.favorites().unwrap_or_default();
-        let collections = store.collections().unwrap_or_default();
-        let collection_members = store.all_collection_memberships().unwrap_or_default();
-        let operations = store.recent_operations(50).unwrap_or_default();
-        let verified_hashes = store.load_verified_hashes().unwrap_or_default();
-        let attestations = store.load_attestations().unwrap_or_default();
-        let selected_font_id = fonts.first().map(|f| f.id.clone());
-        let needs_initial_scan = fonts.is_empty();
-
-        let mut app = Self {
-            paths,
-            store,
-            catalog,
-            fonts,
-            installed_lookup,
-            favorites,
-            collections,
-            collection_members,
-            operations,
-            verified_hashes,
-            attestations,
-            verifying_on_demand: false,
-            attestation_note: String::new(),
-            show_tech_details: false,
-            show_attestation_editor: false,
-            pending_danger: None,
-            toast: None,
-            tab: NavTab::Local,
-            search: String::new(),
-            sample: DEFAULT_SAMPLE.into(),
-            font_size: 32.0,
-            visible_limit: INITIAL_VISIBLE_LIMIT,
-            license_filter: LicenseFilter::All,
-            coverage_filter: CoverageFilter::All,
-            discover_install_filter: DiscoverInstallFilter::All,
-            discover_cjk_only: false,
-            discover_visible_limit: 40,
-            render_backend: if cfg!(windows) {
-                RenderBackend::DirectWrite
-            } else {
-                RenderBackend::Software
-            },
-            dark: false,
-            scanning: false,
-            busy_catalog_op: false,
-            selection_mode: false,
-            selected_font_id,
-            checked_fonts: HashSet::new(),
-            checked_discover: HashSet::new(),
-            selected_axes: Vec::new(),
-            axis_values: HashMap::new(),
-            new_collection_name: String::new(),
-            sync_url: DEFAULT_SYNC_URL.into(),
-            status_line: if needs_initial_scan {
-                "正在首次扫描本机字体…".into()
-            } else {
-                "就绪".into()
-            },
-            sample_gen: 1,
-            thumb_cache: HashMap::new(),
-            thumb_order: VecDeque::new(),
-            pending_thumbs: HashSet::new(),
-            thumb_errors: HashMap::new(),
-            detail_cache: HashMap::new(),
-            detail_order: VecDeque::new(),
-            pending_details: HashSet::new(),
-            coverage_by_font: HashMap::new(),
-        };
-
-        let mut tasks = Vec::new();
-        app.reload_selected_axes();
-        if needs_initial_scan {
-            tasks.push(app.spawn_full_scan("后台扫描完成"));
-        } else {
-            tasks.push(app.schedule_previews());
+impl App {
+    fn boot() -> (Self, Task<Msg>) {
+        let mut app = Self::new(AppPaths::discover()).unwrap_or_else(|err| {
+            rfd::MessageDialog::new()
+                .set_title("字集 · 无法打开资料")
+                .set_description(format!("{err:#}"))
+                .set_level(rfd::MessageLevel::Error)
+                .show();
+            std::process::exit(1)
+        });
+        app.scan(false);
+        app.inspect_current();
+        app.restore_catalog();
+        if !app.lib.faces.is_empty() {
+            app.schedule_text(false);
         }
-        (app, Task::batch(tasks))
-    }
-
-    fn reload_selected_axes(&mut self) {
-        self.selected_axes.clear();
-        self.axis_values.clear();
-        if let Some(id) = self.selected_font_id.as_deref()
-            && let Some(face) = self.fonts.iter().find(|f| f.id == id)
-            && face.is_variable
-        {
-            let axes = preview::inspect_variation_axes(&face.path, face.face_index);
-            for a in &axes {
-                self.axis_values.insert(a.tag, a.default);
-            }
-            self.selected_axes = axes;
-        }
-    }
-
-    fn current_variations(&self) -> Vec<([u8; 4], f32)> {
-        self.selected_axes
-            .iter()
-            .filter_map(|a| self.axis_values.get(&a.tag).map(|&v| (a.tag, v)))
-            .collect()
-    }
-
-    fn theme(&self) -> Theme {
-        if self.dark { Theme::Dark } else { Theme::Light }
-    }
-
-    fn invalidate_previews(&mut self) {
-        self.sample_gen = self.sample_gen.wrapping_add(1);
-        self.thumb_cache.clear();
-        self.thumb_order.clear();
-        self.pending_thumbs.clear();
-        self.thumb_errors.clear();
-        self.detail_cache.clear();
-        self.detail_order.clear();
-        self.pending_details.clear();
-        self.coverage_by_font.clear();
-    }
-
-    fn detail_cache_key(&self, font_id: &str) -> String {
-        let var_sig: String = self
-            .current_variations()
-            .iter()
-            .map(|(t, v)| format!("{:?}={:.1}", t, v))
-            .collect::<Vec<_>>()
-            .join(",");
-        format!(
-            "{}:{}:{}:{}:{:?}:{}",
-            font_id,
-            self.sample_gen,
-            self.font_size as u32,
-            self.dark,
-            self.render_backend,
-            var_sig
+        let y = app.ui.filters.offset;
+        (
+            app,
+            Task::batch([
+                iced::system::theme().map(Msg::System),
+                operation::scroll_to("library", operation::AbsoluteOffset { x: 0., y }),
+            ]),
         )
     }
-
-    fn refresh_from_store(&mut self) {
-        self.fonts = self.store.load_fonts().unwrap_or_default();
-        self.installed_lookup = InstalledLookup::from_faces(&self.fonts);
-        self.favorites = self.store.favorites().unwrap_or_default();
-        self.collections = self.store.collections().unwrap_or_default();
-        self.collection_members = self.store.all_collection_memberships().unwrap_or_default();
-        self.operations = self.store.recent_operations(50).unwrap_or_default();
-        self.verified_hashes = self.store.load_verified_hashes().unwrap_or_default();
-        self.attestations = self.store.load_attestations().unwrap_or_default();
-        let valid_ids: HashSet<&str> = self.fonts.iter().map(|f| f.id.as_str()).collect();
-        self.checked_fonts
-            .retain(|id| valid_ids.contains(id.as_str()));
-        if self
-            .selected_font_id
-            .as_deref()
-            .is_none_or(|id| !valid_ids.contains(id))
-        {
-            self.selected_font_id = self.fonts.first().map(|f| f.id.clone());
+    fn new(paths: AppPaths) -> Result<Self> {
+        let store = Store::open(&paths)?;
+        let w = store.workspace()?;
+        let ui: Ui = if w.ui.is_null() {
+            Ui::default()
+        } else {
+            serde_json::from_value(w.ui.clone())?
+        };
+        let editor = text_editor::Content::with_text(&w.layout.text);
+        let catalog = Arc::new(CatalogIndex::load(&paths)?);
+        let lib = Arc::new(Library::from_records(&store.records()?));
+        let initial = lib.faces.is_empty();
+        let (tx, rx) = mpsc::channel();
+        let mut app = Self {
+            manage: manage::State::default(),
+            paths,
+            store,
+            w,
+            ui,
+            lib,
+            catalog,
+            initial,
+            editor,
+            tx,
+            rx,
+            rows: vec![],
+            verified: HashSet::new(),
+            registered: Default::default(),
+            evidence: HashMap::new(),
+            width: 1380.,
+            height: 900.,
+            viewport: 720.,
+            compare_pos: 0.,
+            pinned: false,
+            full: false,
+            system_dark: false,
+            form: Form::default(),
+            axes: vec![],
+            layout_panel: false,
+            grant_panel: false,
+            drag: None,
+            confirm: None,
+            coverage: HashMap::new(),
+            generation: Arc::new(AtomicU64::new(0)),
+            due: None,
+            checking: false,
+            cache: HashMap::new(),
+            pending: HashSet::new(),
+            queue: VecDeque::new(),
+            cache_bytes: 0,
+            paint_gen: 0,
+            workers: 0,
+            dirty: false,
+            save_at: Instant::now(),
+            undo: VecDeque::new(),
+            past: VecDeque::new(),
+            future: vec![],
+            bench: (std::env::args().nth(1).as_deref() == Some("benchmark-ui"))
+                .then(bench::UiBench::default),
+            last_scan: Instant::now(),
+            scanning: false,
+            scan_again: false,
+            force_again: false,
+            checked_at: None,
+            cancel: Arc::new(AtomicBool::new(false)),
+            session: Arc::new(Mutex::new(fm_platform::Session::new(fm_platform::Windows))),
+            active: Default::default(),
+            changing: false,
+            quitting: false,
+            reconcile_again: false,
+            tray: None,
+            window: None,
+            hidden: false,
+            restored: false,
+            status: "就绪".into(),
+            notice: String::new(),
+            busy: false,
+            usage: [0; 3],
+            online_family: None,
+            online_preview: None,
+            limit: 60,
+        };
+        if app.bench.is_some() {
+            app.w.auto_restore = false;
+            app.ui = Ui::default();
+        }
+        if app.ui.page == Page::History {
+            match fm_platform::install::history(&app.paths) {
+                Ok(rows) => app.manage.history = rows,
+                Err(e) => app.notice = format!("装卸历史读取失败 · {e}"),
+            }
+        }
+        app.pinned = app.ui.filters.offset > 0.;
+        app.form.rename = app.w.project().map(|p| p.name.clone()).unwrap_or_default();
+        app.evidence();
+        app.regroup();
+        Ok(app)
+    }
+    fn subscriptions(&self) -> Subscription<Msg> {
+        Subscription::batch([
+            if self.bench.is_some() {
+                window::frames().map(Msg::Frame)
+            } else {
+                Subscription::none()
+            },
+            iced::time::every(Duration::from_millis(if self.hidden {
+                200
+            } else if self.checking || self.scanning || self.workers > 0 || self.due.is_some() {
+                24
+            } else {
+                100
+            }))
+            .map(|_| Msg::Tick),
+            iced::system::theme_changes().map(Msg::System),
+            iced::event::listen_with(|event, status, id| match event {
+                iced::Event::Window(
+                    e @ (window::Event::Opened { .. }
+                    | window::Event::CloseRequested
+                    | window::Event::FileDropped(_)
+                    | window::Event::Resized(_)),
+                ) => Some(Msg::Window(id, e)),
+                iced::Event::Mouse(iced::mouse::Event::ButtonReleased(_)) => Some(Msg::Release),
+                iced::Event::Keyboard(keyboard::Event::KeyPressed {
+                    key,
+                    modifiers,
+                    repeat,
+                    ..
+                }) if matches!(status, iced::event::Status::Ignored)
+                    && (!repeat
+                        || matches!(
+                            key,
+                            keyboard::Key::Named(
+                                keyboard::key::Named::ArrowUp | keyboard::key::Named::ArrowDown
+                            )
+                        )) =>
+                {
+                    Some(Msg::Key(key, modifiers.control()))
+                }
+                _ => None,
+            }),
+        ])
+    }
+    fn checkpoint(&mut self) {
+        if self.undo.len() >= 20 {
+            self.undo.pop_front();
+        }
+        self.undo.push_back((self.w.clone(), self.ui.clone()));
+        self.dirty = true;
+    }
+    fn save(&mut self) -> Result<()> {
+        self.w.update_draft();
+        self.w.ui = serde_json::to_value(&self.ui)?;
+        self.store.save(&self.w)?;
+        self.dirty = false;
+        self.save_at = Instant::now();
+        Ok(())
+    }
+    fn reset_editor(&mut self) {
+        self.past.clear();
+        self.future.clear();
+        self.editor = text_editor::Content::with_text(&self.w.layout.text);
+        self.schedule_text(false);
+    }
+    fn update(&mut self, msg: Msg) -> Task<Msg> {
+        match self.handle(msg) {
+            Ok(t) => t,
+            Err(e) => {
+                self.notice = format!("{e:#}");
+                Task::none()
+            }
         }
     }
-
-    fn set_toast(&mut self, message: impl Into<String>, undo: Option<(&str, UndoAction)>) {
-        let msg = message.into();
-        self.status_line = msg.clone();
-        self.toast = Some(Toast {
-            message: msg,
-            undo_label: undo.as_ref().map(|(l, _)| (*l).to_string()),
-            undo: undo.map(|(_, a)| a),
-        });
-    }
-
-    fn verify_face(&self, face: &FontFace) -> VerificationResult {
-        self.catalog
-            .verify_face_full(face, &self.verified_hashes, &self.attestations)
-    }
-
-    fn update(&mut self, msg: Message) -> Task<Message> {
+    fn handle(&mut self, msg: Msg) -> Result<Task<Msg>> {
+        if !matches!(
+            msg,
+            Msg::Tick | Msg::Release | Msg::Drag(_) | Msg::Key(..) | Msg::Window(..)
+        ) {
+            self.dirty = true;
+        }
         match msg {
-            Message::SwitchTab(tab) => {
-                self.tab = tab;
-                self.selection_mode = false;
-                self.checked_fonts.clear();
-                self.checked_discover.clear();
-                return self.schedule_previews();
+            Msg::Tick => return self.tick(),
+            Msg::Frame(at) => return self.bench_frame(at),
+            Msg::System(mode) => {
+                self.system_dark = mode == iced::theme::Mode::Dark;
+                self.invalidate();
             }
-            Message::SearchChanged(s) => {
-                self.search = s;
-                self.visible_limit = INITIAL_VISIBLE_LIMIT;
-                self.discover_visible_limit = 40;
-                return self.schedule_previews();
-            }
-            Message::SampleChanged(s) => {
-                self.sample = s;
-                self.invalidate_previews();
-                return self.schedule_previews();
-            }
-            Message::FontSizeChanged(sz) => {
-                self.font_size = sz;
-                self.detail_cache.clear();
-                self.detail_order.clear();
-                self.pending_details.clear();
-                return self.schedule_previews();
-            }
-            Message::LicenseFilterChanged(f) => {
-                self.license_filter = f;
-                return self.schedule_previews();
-            }
-            Message::CoverageFilterChanged(c) => {
-                self.coverage_filter = c;
-                return self.schedule_previews();
-            }
-            Message::DiscoverInstallFilterChanged(f) => {
-                self.discover_install_filter = f;
-                self.discover_visible_limit = 40;
-            }
-            Message::ToggleDiscoverCjkOnly => {
-                self.discover_cjk_only = !self.discover_cjk_only;
-                self.discover_visible_limit = 40;
-            }
-            Message::ToggleSelectionMode => {
-                self.selection_mode = !self.selection_mode;
-                self.pending_danger = None;
-                if !self.selection_mode {
-                    self.checked_fonts.clear();
-                    self.checked_discover.clear();
-                }
-            }
-            Message::ToggleTechDetails => {
-                self.show_tech_details = !self.show_tech_details;
-            }
-            Message::ToggleAttestationEditor => {
-                self.show_attestation_editor = !self.show_attestation_editor;
-            }
-            Message::RequestDanger(danger) => {
-                self.pending_danger = Some(danger);
-            }
-            Message::CancelDanger => {
-                self.pending_danger = None;
-            }
-            Message::DismissToast => {
-                self.toast = None;
-            }
-            Message::ConfirmDanger => {
-                let Some(danger) = self.pending_danger.take() else {
-                    return Task::none();
-                };
-                match danger {
-                    PendingDanger::Uninstall {
-                        font_id,
-                        font_name,
-                        scope,
-                    } => return self.spawn_uninstall_single(font_id, font_name, scope),
-                    PendingDanger::BatchUninstall { .. } => return self.spawn_batch_uninstall(),
-                    PendingDanger::Repair { font_id, .. } => {
-                        return self.spawn_repair_face(font_id);
-                    }
-                }
-            }
-            Message::RunUndo(action) => {
-                self.toast = None;
-                match action {
-                    UndoAction::ToggleFavorite(id) => {
-                        return self.update(Message::ToggleFavorite(id));
-                    }
-                    UndoAction::ToggleActivate(id) => {
-                        return self.update(Message::ToggleActivateFont(id));
-                    }
-                    UndoAction::ToggleCollectionMember(col, fid) => {
-                        return self.update(Message::ToggleFontInCollection(col, fid));
-                    }
-                    UndoAction::RestoreBackup {
-                        backup_source,
-                        original_target,
-                        scope,
-                    } => {
-                        return self.spawn_restore_backup(backup_source, original_target, scope);
-                    }
-                }
-            }
-            Message::RestoreOperation {
-                backup_source,
-                original_target,
-                scope,
-            } => {
-                return self.spawn_restore_backup(backup_source, original_target, scope);
-            }
-            Message::ToggleCheckDiscover(fid) => {
-                if !self.checked_discover.remove(&fid) {
-                    self.checked_discover.insert(fid);
-                }
-            }
-            Message::SelectAllDiscoverVisible => {
-                let ids: Vec<String> = self
-                    .filtered_discover_families()
-                    .into_iter()
-                    .take(self.discover_visible_limit)
-                    .map(|(fam, _)| fam.id.clone())
-                    .collect();
-                for id in ids {
-                    self.checked_discover.insert(id);
-                }
-            }
-            Message::ClearDiscoverSelection => {
-                self.checked_discover.clear();
-            }
-            Message::LoadMoreDiscover => {
-                self.discover_visible_limit += 40;
-            }
-            Message::BatchDiscoverInstall => {
-                if self.busy_catalog_op || self.checked_discover.is_empty() {
-                    return Task::none();
-                }
-                let family_ids: Vec<String> = self.checked_discover.iter().cloned().collect();
-                self.busy_catalog_op = true;
-                self.status_line = format!("正在批量下载并安装 {} 个官方家族…", family_ids.len());
-                let paths = self.paths.clone();
-                return Task::perform(
-                    async move {
-                        let res = tokio::task::spawn_blocking(move || -> Result<String> {
-                            let idx = CatalogIndex::load(&paths)?;
-                            let store = Store::open(&paths)?;
-                            let (mut ok_files, mut skipped_fams) = (0usize, 0usize);
-                            for fid in &family_ids {
-                                match idx.download_family_files(&paths, fid, 6) {
-                                    Ok((fam, files)) => {
-                                        for (downloaded_path, sha256) in files {
-                                            let _ = store.save_verified_hash(&CachedVerifiedHash {
-                                                sha256,
-                                                family_id: fam.id.clone(),
-                                                family_name: fam.name.clone(),
-                                                license_kind: fam.license_kind,
-                                                source_url: fam.source_url.clone(),
-                                                license_url: fam.license_url.clone(),
-                                                verified_at: Utc::now().format("%Y-%m-%d").to_string(),
-                                            });
-                                            if let Ok(op) = fm_platform::execute_op(
-                                                &paths,
-                                                PlatformOp::Install {
-                                                    source: downloaded_path,
-                                                    scope: InstallScope::User,
-                                                },
-                                            ) {
-                                                let _ = store.record_operation(&OperationEntry {
-                                                    id: op.id,
-                                                    created_at: op.created_at,
-                                                    kind: op.kind,
-                                                    scope: op.scope,
-                                                    status: op.status,
-                                                    path: op.path.clone(),
-                                                    backup_path: op.backup_path,
-                                                    message: op.message,
-                                                });
-                                                if let Some(ext) =
-                                                    op.path.extension().and_then(|s| s.to_str())
-                                                    && let Ok(new_faces) =
-                                                        fm_core::scan::scan_single_file(
-                                                            &op.path,
-                                                            ext,
-                                                            FontOrigin::UserInstalled,
-                                                        )
-                                                {
-                                                    let _ = store.upsert_fonts(&new_faces);
-                                                }
-                                                ok_files += 1;
-                                            }
-                                        }
-                                    }
-                                    Err(_) => skipped_fams += 1,
-                                }
+            Msg::Window(id, e) => {
+                self.window = Some(id);
+                match e {
+                    window::Event::CloseRequested => {
+                        if !self.active.loaded.is_empty() || self.changing {
+                            if self.tray.is_none() {
+                                self.tray = Some(tray::Tray::create()?);
                             }
-                            Ok(format!(
-                                "批量发现安装完成：成功安装 {ok_files} 个文件，跳过/无直链 {skipped_fams} 个家族"
-                            ))
-                        })
-                        .await;
-                        match res {
-                            Ok(Ok(msg)) => (true, msg),
-                            Ok(Err(err)) => (false, format!("批量发现安装失败：{err:#}")),
-                            Err(err) => (false, format!("后台线程异常：{err}")),
+                            self.hidden = true;
+                            self.save()?;
+                            return Ok(window::set_mode(id, window::Mode::Hidden));
                         }
-                    },
-                    |(ok, message)| Message::AsyncCatalogOpFinished {
-                        ok,
-                        message,
-                        undo: None,
-                    },
-                );
-            }
-            Message::BatchDiscoverRepair => {
-                if self.busy_catalog_op || self.checked_discover.is_empty() {
-                    return Task::none();
-                }
-                let family_ids: Vec<String> = self.checked_discover.iter().cloned().collect();
-                let local_fonts = self.fonts.clone();
-                self.busy_catalog_op = true;
-                self.status_line =
-                    format!("正在批量覆盖修复 {} 个家族的异版字体…", family_ids.len());
-                let paths = self.paths.clone();
-                return Task::perform(
-                    async move {
-                        let res = tokio::task::spawn_blocking(move || -> Result<String> {
-                            let idx = CatalogIndex::load(&paths)?;
-                            let store = Store::open(&paths)?;
-                            let (mut repaired, mut skipped) = (0usize, 0usize);
-                            for fid in &family_ids {
-                                let Some(fam) =
-                                    idx.snapshot.families.iter().find(|f| &f.id == fid)
-                                else {
-                                    skipped += 1;
-                                    continue;
-                                };
-                                let names: Vec<String> = std::iter::once(fam.name.to_lowercase())
-                                    .chain(fam.aliases.iter().map(|a| a.to_lowercase()))
-                                    .collect();
-                                let Some(face) = local_fonts.iter().find(|lf| {
-                                    matches!(
-                                        lf.origin,
-                                        FontOrigin::UserInstalled | FontOrigin::SystemInstalled
-                                    ) && names.contains(&lf.family.to_lowercase())
-                                }) else {
-                                    skipped += 1;
-                                    continue;
-                                };
-                                let scope = if face.origin == FontOrigin::SystemInstalled {
-                                    InstallScope::Global
-                                } else {
-                                    InstallScope::User
-                                };
-                                match idx.download_matching_official_file(&paths, face).and_then(
-                                    |(fam, new_source, sha256)| {
-                                        let op = fm_platform::execute_op(
-                                            &paths,
-                                            PlatformOp::Replace {
-                                                old_target: face.path.clone(),
-                                                new_source,
-                                                scope,
-                                            },
-                                        )?;
-                                        let _ = store.remove_font_by_path(&face.path);
-                                        let _ = store.save_verified_hash(&CachedVerifiedHash {
-                                            sha256,
-                                            family_id: fam.id,
-                                            family_name: fam.name,
-                                            license_kind: fam.license_kind,
-                                            source_url: fam.source_url,
-                                            license_url: fam.license_url,
-                                            verified_at: Utc::now().format("%Y-%m-%d").to_string(),
-                                        });
-                                        let _ = store.record_operation(&OperationEntry {
-                                            id: op.id,
-                                            created_at: op.created_at,
-                                            kind: op.kind,
-                                            scope: op.scope,
-                                            status: op.status,
-                                            path: op.path.clone(),
-                                            backup_path: op.backup_path,
-                                            message: op.message,
-                                        });
-                                        if let Some(ext) =
-                                            op.path.extension().and_then(|s| s.to_str())
-                                            && let Ok(new_faces) = fm_core::scan::scan_single_file(
-                                                &op.path,
-                                                ext,
-                                                face.origin,
-                                            )
-                                        {
-                                            let _ = store.upsert_fonts(&new_faces);
-                                        }
-                                        Ok(())
-                                    },
-                                ) {
-                                    Ok(()) => repaired += 1,
-                                    Err(_) => skipped += 1,
-                                }
-                            }
-                            Ok(format!(
-                                "批量覆盖修复完成（已自动备份）：成功 {repaired} 个，跳过/无直链 {skipped} 个"
-                            ))
-                        })
-                        .await;
-                        match res {
-                            Ok(Ok(msg)) => (true, msg),
-                            Ok(Err(err)) => (false, format!("批量覆盖修复失败：{err:#}")),
-                            Err(err) => (false, format!("后台线程异常：{err}")),
-                        }
-                    },
-                    |(ok, message)| Message::AsyncCatalogOpFinished {
-                        ok,
-                        message,
-                        undo: None,
-                    },
-                );
-            }
-            Message::ToggleDark => {
-                self.dark = !self.dark;
-                self.invalidate_previews();
-                return self.schedule_previews();
-            }
-            Message::AxisChanged(tag, val) => {
-                self.axis_values.insert(tag, val);
-                return self.schedule_previews();
-            }
-            Message::ResetAxes => {
-                for a in &self.selected_axes {
-                    self.axis_values.insert(a.tag, a.default);
-                }
-                return self.schedule_previews();
-            }
-            Message::Rescan => {
-                return self.spawn_full_scan("重新扫描完成");
-            }
-            Message::AddFolder => {
-                if let Some(folder) = rfd::FileDialog::new().pick_folder() {
-                    let _ = self.store.add_folder(&folder);
-                    return self.spawn_folder_scan(folder);
-                }
-            }
-            Message::ScanFinished(output) => {
-                self.scanning = false;
-                let _ = self.store.upsert_fonts(&output.faces);
-                let _ = self.store.prune_missing_files();
-                self.refresh_from_store();
-                self.reload_selected_axes();
-                self.status_line = format!(
-                    "{}：{} 个字体面，{} 条异常（O(1) 离线核验已就绪）",
-                    output.label,
-                    output.faces.len(),
-                    output.issues
-                );
-                return self.schedule_previews();
-            }
-            Message::SelectFont(id) => {
-                self.selected_font_id = Some(id.clone());
-                self.reload_selected_axes();
-                self.attestation_note = self
-                    .fonts
-                    .iter()
-                    .find(|f| f.id == id)
-                    .and_then(|f| self.attestations.get(&f.sha256.to_ascii_lowercase()))
-                    .map(|a| a.note.clone())
-                    .unwrap_or_default();
-                return self.schedule_previews();
-            }
-            Message::ToggleCheckFont(id) => {
-                if !self.checked_fonts.remove(&id) {
-                    self.checked_fonts.insert(id);
-                }
-            }
-            Message::SelectAllVisible => {
-                let ids: Vec<String> = self
-                    .filtered_fonts()
-                    .into_iter()
-                    .take(self.visible_limit)
-                    .map(|f| f.id.clone())
-                    .collect();
-                for id in ids {
-                    self.checked_fonts.insert(id);
-                }
-            }
-            Message::ClearSelection => {
-                self.checked_fonts.clear();
-            }
-            Message::BatchActivate(enable) => {
-                let selected: Vec<FontFace> = self
-                    .fonts
-                    .iter()
-                    .filter(|f| self.checked_fonts.contains(&f.id))
-                    .cloned()
-                    .collect();
-                let mut seen_paths = HashSet::new();
-                let (mut ok_cnt, mut err_cnt) = (0usize, 0usize);
-                for face in selected {
-                    if !seen_paths.insert(face.path.clone()) {
-                        continue;
+                        return self.handle(Msg::Quit);
                     }
-                    let res = if enable {
-                        fm_platform::activate_font(&face.path)
-                    } else {
-                        fm_platform::deactivate_font(&face.path).map(|_| ())
-                    };
-                    if res.is_ok() {
-                        let _ = self.store.set_font_activated(&face.path, enable);
-                        ok_cnt += 1;
-                    } else {
-                        err_cnt += 1;
+                    window::Event::Opened { size, .. } | window::Event::Resized(size) => {
+                        self.width = size.width;
+                        self.height = size.height;
+                        self.viewport = size.height;
+                        self.invalidate();
                     }
+                    window::Event::FileDropped(path) => self.add_folder(path),
+                    _ => {}
                 }
-                self.refresh_from_store();
-                self.status_line = format!(
-                    "批量{}完成：成功 {ok_cnt} 个文件，失败 {err_cnt} 个",
-                    if enable {
-                        "动态激活"
-                    } else {
-                        "动态停用"
-                    }
-                );
             }
-            Message::BatchInstallUser => {
-                if self.busy_catalog_op {
-                    return Task::none();
+            Msg::Quit => {
+                self.save()?;
+                if self.changing || self.manage.running {
+                    self.quitting = true;
+                    self.reconcile_again = false;
+                    return Ok(Task::none());
                 }
-                let selected: Vec<FontFace> = self
-                    .fonts
-                    .iter()
-                    .filter(|f| {
-                        self.checked_fonts.contains(&f.id)
-                            && matches!(f.origin, FontOrigin::Folder | FontOrigin::Downloaded)
-                    })
-                    .cloned()
-                    .collect();
-                if selected.is_empty() {
-                    self.set_toast("已选项中没有可安装的外部字体", None);
-                    return Task::none();
-                }
-                self.busy_catalog_op = true;
-                self.status_line = format!("正在后台批量安装 {} 个字体到当前用户…", selected.len());
-                let paths = self.paths.clone();
-                return Task::perform(
-                    async move {
-                        let res = tokio::task::spawn_blocking(move || -> Result<String> {
-                            let store = Store::open(&paths)?;
-                            let mut seen_paths = HashSet::new();
-                            let (mut ok_cnt, mut err_cnt) = (0usize, 0usize);
-                            for face in selected {
-                                if !seen_paths.insert(face.path.clone()) {
-                                    continue;
-                                }
-                                match fm_platform::execute_op(
-                                    &paths,
-                                    PlatformOp::Install {
-                                        source: face.path.clone(),
-                                        scope: InstallScope::User,
-                                    },
-                                ) {
-                                    Ok(op) => {
-                                        let _ = store.record_operation(&OperationEntry {
-                                            id: op.id,
-                                            created_at: op.created_at,
-                                            kind: op.kind,
-                                            scope: op.scope,
-                                            status: op.status,
-                                            path: op.path.clone(),
-                                            backup_path: op.backup_path,
-                                            message: op.message,
-                                        });
-                                        if let Some(ext) =
-                                            op.path.extension().and_then(|s| s.to_str())
-                                            && let Ok(new_faces) = fm_core::scan::scan_single_file(
-                                                &op.path,
-                                                ext,
-                                                FontOrigin::UserInstalled,
-                                            )
-                                        {
-                                            let _ = store.upsert_fonts(&new_faces);
-                                        }
-                                        ok_cnt += 1;
-                                    }
-                                    Err(_) => err_cnt += 1,
-                                }
-                            }
-                            Ok(format!(
-                                "批量安装完成：成功 {ok_cnt} 个文件，跳过 {err_cnt} 个"
-                            ))
-                        })
-                        .await;
-                        match res {
-                            Ok(Ok(msg)) => (true, msg),
-                            Ok(Err(err)) => (false, format!("批量安装失败：{err:#}")),
-                            Err(err) => (false, format!("批量安装线程异常：{err}")),
-                        }
-                    },
-                    |(ok, message)| Message::AsyncCatalogOpFinished {
-                        ok,
-                        message,
-                        undo: None,
-                    },
-                );
+                self.stop()?;
+                return Ok(iced::exit());
             }
-            Message::DiscoverInstallFamily(family_id) => {
-                if self.busy_catalog_op {
-                    return Task::none();
+            Msg::Key(key, ctrl) => return self.key(key, ctrl),
+            Msg::Go(page) => {
+                if page == Page::History {
+                    self.manage.history = fm_platform::install::history(&self.paths)?;
                 }
-                self.busy_catalog_op = true;
-                self.status_line = format!("正在下载并安装官方字体家族 {family_id}…");
-                let paths = self.paths.clone();
-                return Task::perform(
-                    async move {
-                        let res = tokio::task::spawn_blocking(move || -> Result<String> {
-                            let idx = CatalogIndex::load(&paths)?;
-                            let store = Store::open(&paths)?;
-                            let (fam, files) = idx.download_family_files(&paths, &family_id, 6)?;
-                            let (mut installed, mut skipped) = (0usize, 0usize);
-                            for (downloaded_path, sha256) in files {
-                                let _ = store.save_verified_hash(&CachedVerifiedHash {
-                                    sha256,
-                                    family_id: fam.id.clone(),
-                                    family_name: fam.name.clone(),
-                                    license_kind: fam.license_kind,
-                                    source_url: fam.source_url.clone(),
-                                    license_url: fam.license_url.clone(),
-                                    verified_at: Utc::now().format("%Y-%m-%d").to_string(),
-                                });
-                                match fm_platform::execute_op(
-                                    &paths,
-                                    PlatformOp::Install {
-                                        source: downloaded_path.clone(),
-                                        scope: InstallScope::User,
-                                    },
-                                ) {
-                                    Ok(op) => {
-                                        let _ = store.record_operation(&OperationEntry {
-                                            id: op.id,
-                                            created_at: op.created_at,
-                                            kind: op.kind,
-                                            scope: op.scope,
-                                            status: op.status,
-                                            path: op.path.clone(),
-                                            backup_path: op.backup_path,
-                                            message: op.message,
-                                        });
-                                        if let Some(ext) =
-                                            op.path.extension().and_then(|s| s.to_str())
-                                            && let Ok(new_faces) = fm_core::scan::scan_single_file(
-                                                &op.path,
-                                                ext,
-                                                FontOrigin::UserInstalled,
-                                            )
-                                        {
-                                            let _ = store.upsert_fonts(&new_faces);
-                                        }
-                                        installed += 1;
-                                    }
-                                    Err(_) => skipped += 1,
-                                }
-                            }
-                            Ok(format!(
-                                "已安装「{}」：成功 {} 个文件，跳过 {} 个",
-                                fam.name, installed, skipped
-                            ))
-                        })
-                        .await;
-                        match res {
-                            Ok(Ok(msg)) => (true, msg),
-                            Ok(Err(err)) => (false, format!("下载/安装失败：{err:#}")),
-                            Err(err) => (false, format!("后台安装线程异常：{err}")),
-                        }
-                    },
-                    |(ok, message)| Message::AsyncCatalogOpFinished {
-                        ok,
-                        message,
-                        undo: None,
-                    },
-                );
+                if page == Page::Settings {
+                    self.storage();
+                }
+                return Ok(self.navigate(page));
             }
-            Message::DiscoverRepairFamily(family_id) => {
-                if let Some(fam) = self
-                    .catalog
-                    .snapshot
-                    .families
-                    .iter()
-                    .find(|f| f.id == family_id)
+            Msg::ToggleNav => {
+                self.ui.nav = !self.ui.nav;
+                self.invalidate();
+            }
+            Msg::ToggleInspector => {
+                self.ui.inspect = !self.ui.inspect;
+                self.invalidate();
+                self.inspect_current();
+            }
+            Msg::ToggleDetails => self.ui.advanced = !self.ui.advanced,
+            Msg::ToggleLayout => self.layout_panel = !self.layout_panel,
+            Msg::ProjectInstance(item) => {
+                self.ui.axes.insert(item.id.clone(), item.axes);
+                self.schedule_text(false);
+                if self.ui.page == Page::Settings
+                    && let Some(pid) = self.w.current.clone()
                 {
-                    let target_names: Vec<String> = std::iter::once(fam.name.to_lowercase())
-                        .chain(fam.aliases.iter().map(|a| a.to_lowercase()))
-                        .collect();
-                    if let Some(local_face) = self.fonts.iter().find(|lf| {
-                        matches!(
-                            lf.origin,
-                            FontOrigin::UserInstalled | FontOrigin::SystemInstalled
-                        ) && target_names.contains(&lf.family.to_lowercase())
-                    }) {
-                        self.pending_danger = Some(PendingDanger::Repair {
-                            font_id: local_face.id.clone(),
-                            font_name: local_face.full_name.clone(),
-                        });
-                    } else {
-                        self.set_toast(
-                            "未找到该家族的已安装文件（若在外部目录，请直接下载安装）",
-                            None,
-                        );
-                    }
+                    let _ = self.navigate(Page::Project(pid));
                 }
+                return self.handle(Msg::Select(item.id));
             }
-            Message::AsyncCatalogOpFinished { ok, message, undo } => {
-                self.busy_catalog_op = false;
-                if ok {
-                    if let Ok(reloaded) = CatalogIndex::load(&self.paths) {
-                        self.catalog = reloaded;
-                    }
-                    self.checked_discover.clear();
-                    self.checked_fonts.clear();
-                    self.refresh_from_store();
-                    self.reload_selected_axes();
-                    self.invalidate_previews();
-                    let undo_pair = undo.as_ref().map(|(l, a)| (l.as_str(), a.clone()));
-                    self.set_toast(message, undo_pair);
-                    return self.schedule_previews();
+            Msg::RemoveInstance(i) => {
+                self.checkpoint();
+                let p = self.current_project_mut()?;
+                if i < p.draft.fonts.len() {
+                    p.draft.fonts.remove(i);
+                }
+                self.regroup();
+                self.reconcile();
+            }
+            Msg::ResetColors => {
+                self.w.layout.ink.clear();
+                self.w.layout.paper.clear();
+                self.invalidate();
+            }
+            Msg::Theme(i) => {
+                self.ui.theme = i;
+                self.invalidate();
+            }
+            Msg::Mode(m) => {
+                self.ui.mode = m;
+                self.invalidate();
+                return Ok(self.scroll(0.));
+            }
+            Msg::Search(q) => {
+                self.ui.filters.query = q;
+                self.limit = 60;
+                self.online_family = None;
+                self.pinned = false;
+                self.regroup();
+                return Ok(self.scroll(0.));
+            }
+            Msg::Coverage(i) => {
+                self.ui.filters.coverage = i;
+                self.pinned = false;
+                self.regroup();
+                return Ok(self.scroll(0.));
+            }
+            Msg::Evidence(i) => {
+                self.ui.filters.evidence = i;
+                self.pinned = false;
+                self.regroup();
+                return Ok(self.scroll(0.));
+            }
+            Msg::Sort => {
+                self.pinned = false;
+                self.regroup();
+                return Ok(self.scroll(0.));
+            }
+            Msg::Scroll(y, h) => {
+                if (y - self.ui.filters.offset).abs() > 0.5 {
+                    self.pinned = true;
+                }
+                self.ui.filters.offset = y;
+                self.viewport = h;
+                self.schedule_paint();
+            }
+            Msg::CompareScroll(y) => {
+                self.compare_pos = y;
+                self.schedule_paint();
+            }
+            Msg::Select(id) => {
+                if let Some(f) = self.lib.faces.get(&id) {
+                    self.ui.chosen.insert(f.family.to_lowercase(), id.clone());
+                }
+                self.pinned = true;
+                self.ui.filters.selection = Some(id);
+                self.grant_panel = false;
+                self.form.grant = Grant::default();
+                self.inspect_current();
+                if let Some(pic) = self.cache.remove("detail") {
+                    self.cache_bytes -= pic.bytes;
+                    self.queue.retain(|key| key != "detail");
+                }
+                self.regroup();
+            }
+            Msg::Expand(name) => {
+                self.ui.expanded = if self.ui.expanded.as_ref() == Some(&name) {
+                    None
                 } else {
-                    self.set_toast(message, None);
-                }
-            }
-            Message::LoadMoreFonts => {
-                self.visible_limit += INITIAL_VISIBLE_LIMIT;
-                return self.schedule_previews();
-            }
-            Message::ThumbRendered {
-                generation,
-                font_id,
-                result,
-            } => {
-                self.pending_thumbs.remove(&font_id);
-                if generation != self.sample_gen {
-                    return Task::none();
-                }
-                match result {
-                    Ok((handle, coverage)) => {
-                        self.coverage_by_font
-                            .insert(font_id.clone(), coverage.clone());
-                        if self.thumb_cache.len() >= MAX_THUMB_CACHE
-                            && let Some(evict) = self.thumb_order.pop_front()
-                        {
-                            self.thumb_cache.remove(&evict);
-                        }
-                        self.thumb_cache.insert(font_id.clone(), (handle, coverage));
-                        self.thumb_order.push_back(font_id);
-                    }
-                    Err(err) => {
-                        self.thumb_errors.insert(font_id, err);
-                    }
-                }
-            }
-            Message::DetailRendered {
-                generation,
-                cache_key,
-                font_id,
-                result,
-            } => {
-                self.pending_details.remove(&cache_key);
-                if generation != self.sample_gen {
-                    return Task::none();
-                }
-                if let Ok((handle, coverage)) = result {
-                    self.coverage_by_font.insert(font_id, coverage.clone());
-                    if self.detail_cache.len() >= MAX_DETAIL_CACHE
-                        && let Some(evict) = self.detail_order.pop_front()
-                    {
-                        self.detail_cache.remove(&evict);
-                    }
-                    self.detail_cache
-                        .insert(cache_key.clone(), (handle, coverage));
-                    self.detail_order.push_back(cache_key);
-                }
-            }
-            Message::ToggleFavorite(id) => {
-                if let Ok(fav) = self.store.toggle_favorite(&id) {
-                    let name = self
-                        .fonts
-                        .iter()
-                        .find(|f| f.id == id)
-                        .map(|f| f.full_name.clone())
-                        .unwrap_or_default();
-                    self.refresh_from_store();
-                    self.set_toast(
-                        if fav {
-                            format!("已收藏「{name}」")
-                        } else {
-                            format!("已取消收藏「{name}」")
-                        },
-                        Some(("撤销", UndoAction::ToggleFavorite(id))),
-                    );
-                }
-            }
-            Message::ToggleActivateFont(id) => {
-                if let Some(face) = self.fonts.iter().find(|f| f.id == id).cloned() {
-                    let res = if face.activated {
-                        fm_platform::deactivate_font(&face.path).map(|_| false)
-                    } else {
-                        fm_platform::activate_font(&face.path).map(|_| true)
-                    };
-                    match res {
-                        Ok(now_active) => {
-                            let _ = self.store.set_font_activated(&face.path, now_active);
-                            self.refresh_from_store();
-                            self.set_toast(
-                                if now_active {
-                                    format!("已临时激活「{}」（不装入系统）", face.full_name)
-                                } else {
-                                    format!("已停用「{}」", face.full_name)
-                                },
-                                Some(("撤销", UndoAction::ToggleActivate(id))),
-                            );
-                        }
-                        Err(err) => self.set_toast(format!("激活/停用失败：{err:#}"), None),
-                    }
-                }
-            }
-            Message::InstallFont(id, scope) => {
-                if self.busy_catalog_op {
-                    return Task::none();
-                }
-                if let Some(face) = self.fonts.iter().find(|f| f.id == id).cloned() {
-                    self.busy_catalog_op = true;
-                    self.status_line = format!("正在安装「{}」…", face.full_name);
-                    let paths = self.paths.clone();
-                    return Task::perform(
-                        async move {
-                            let res = tokio::task::spawn_blocking(move || -> Result<String> {
-                                let store = Store::open(&paths)?;
-                                let op = fm_platform::execute_op(
-                                    &paths,
-                                    PlatformOp::Install {
-                                        source: face.path.clone(),
-                                        scope,
-                                    },
-                                )?;
-                                let new_origin = match scope {
-                                    InstallScope::User => FontOrigin::UserInstalled,
-                                    InstallScope::Global => FontOrigin::SystemInstalled,
-                                };
-                                if let Some(ext) = op.path.extension().and_then(|s| s.to_str())
-                                    && let Ok(new_faces) =
-                                        fm_core::scan::scan_single_file(&op.path, ext, new_origin)
-                                {
-                                    let _ = store.upsert_fonts(&new_faces);
-                                }
-                                let _ = store.record_operation(&OperationEntry {
-                                    id: op.id,
-                                    created_at: op.created_at,
-                                    kind: op.kind,
-                                    scope: op.scope,
-                                    status: op.status,
-                                    path: op.path,
-                                    backup_path: op.backup_path,
-                                    message: op.message.clone(),
-                                });
-                                Ok(op.message)
-                            })
-                            .await;
-                            match res {
-                                Ok(Ok(msg)) => (true, msg),
-                                Ok(Err(err)) => (false, format!("安装失败：{err:#}")),
-                                Err(err) => (false, format!("安装线程异常：{err}")),
-                            }
-                        },
-                        |(ok, message)| Message::AsyncCatalogOpFinished {
-                            ok,
-                            message,
-                            undo: None,
-                        },
-                    );
-                }
-            }
-            Message::NewCollectionNameChanged(name) => self.new_collection_name = name,
-            Message::CreateCollection => {
-                let _ = self.store.create_collection(&self.new_collection_name);
-                self.new_collection_name.clear();
-                self.refresh_from_store();
-            }
-            Message::ToggleCollectionActive(name) => {
-                if let Some(col) = self.collections.iter().find(|c| c.name == name).cloned() {
-                    let target_active = !col.active;
-                    if let Ok(members) = self.store.collection_members(&name) {
-                        let mut seen_paths = HashSet::new();
-                        let mut count = 0usize;
-                        for face in &self.fonts {
-                            if members.contains(&face.id) && seen_paths.insert(face.path.clone()) {
-                                let ok = if target_active {
-                                    fm_platform::activate_font(&face.path).is_ok()
-                                } else {
-                                    fm_platform::deactivate_font(&face.path).is_ok()
-                                };
-                                if ok {
-                                    let _ =
-                                        self.store.set_font_activated(&face.path, target_active);
-                                    count += 1;
-                                }
-                            }
-                        }
-                        let _ = self.store.set_collection_active(&name, target_active);
-                        self.refresh_from_store();
-                        self.set_toast(
-                            format!(
-                                "激活集「{name}」已{}（处理 {count} 个字体文件）",
-                                if target_active {
-                                    "一键激活"
-                                } else {
-                                    "一键停用"
-                                }
-                            ),
-                            None,
-                        );
-                    }
-                }
-            }
-            Message::ToggleFontInCollection(col_name, font_id) => {
-                if let Ok(added) = self.store.toggle_collection_member(&col_name, &font_id) {
-                    self.refresh_from_store();
-                    self.set_toast(
-                        if added {
-                            format!("已加入激活集「{col_name}」")
-                        } else {
-                            format!("已从激活集「{col_name}」移出")
-                        },
-                        Some((
-                            "撤销",
-                            UndoAction::ToggleCollectionMember(col_name, font_id),
-                        )),
-                    );
-                }
-            }
-            Message::OpenUrl(url) => {
-                let _ = open::that(url);
-            }
-            Message::VerifyOnDemand(font_id) => {
-                if self.verifying_on_demand {
-                    return Task::none();
-                }
-                if let Some(face) = self.fonts.iter().find(|f| f.id == font_id).cloned() {
-                    self.verifying_on_demand = true;
-                    let font_name = face.full_name.clone();
-                    self.status_line =
-                        format!("正在按需流式比对官方固定修订 SHA-256：{font_name}…");
-                    let paths = self.paths.clone();
-                    return Task::perform(
-                        async move {
-                            let res = tokio::task::spawn_blocking(move || {
-                                let idx = CatalogIndex::load(&paths)?;
-                                idx.verify_on_demand(&face)
-                            })
-                            .await
-                            .map_err(|e| format!("核验线程异常: {e}"))
-                            .and_then(|r| r.map_err(|e| format!("{e:#}")));
-                            (font_name, res)
-                        },
-                        |(font_name, result)| Message::OnDemandFinished { font_name, result },
-                    );
-                }
-            }
-            Message::OnDemandFinished { font_name, result } => {
-                self.verifying_on_demand = false;
-                match result {
-                    Ok(Some(rec)) => {
-                        let _ = self.store.save_verified_hash(&rec);
-                        self.refresh_from_store();
-                        self.status_line = format!(
-                            "按需核验通过！{font_name} SHA-256 与官方原件完全一致，已永久缓存至本地。"
-                        );
-                    }
-                    Ok(None) => {
-                        self.status_line = format!(
-                            "按需核验未匹配：{font_name} 与当前固定修订的官方字节不同（可能为旧版或修改版）。"
-                        );
-                    }
-                    Err(err) => {
-                        self.status_line = format!("按需核验失败：{err}");
-                    }
-                }
-            }
-            Message::AttestationNoteChanged(note) => self.attestation_note = note,
-            Message::SaveAttestation(sha256, kind) => {
-                let att = UserAttestation {
-                    sha256: sha256.to_ascii_lowercase(),
-                    kind,
-                    note: self.attestation_note.trim().to_string(),
-                    updated_at: Utc::now().format("%Y-%m-%d").to_string(),
+                    Some(name)
                 };
-                if let Err(err) = self.store.save_attestation(&att) {
-                    self.set_toast(format!("保存授权登记失败：{err:#}"), None);
-                } else {
-                    self.show_attestation_editor = false;
-                    self.refresh_from_store();
-                    self.set_toast(format!("已登记授权状态：{}", kind.label()), None);
+                self.regroup();
+            }
+            Msg::Favorite(id) => {
+                self.checkpoint();
+                if !self.w.favorites.remove(&id) {
+                    self.w.favorites.insert(id);
+                }
+                self.regroup();
+            }
+            Msg::Compare(id) => {
+                if let Some(item) = self.instance(&id) {
+                    self.checkpoint();
+                    if let Some(i) = self.w.compare.iter().position(|s| s.same(&item)) {
+                        self.w.compare.remove(i);
+                    } else {
+                        self.w.compare.push(item);
+                    }
+                    self.invalidate();
                 }
             }
-            Message::ClearAttestation(sha256) => {
-                if let Err(err) = self.store.delete_attestation(&sha256) {
-                    self.set_toast(format!("清除授权登记失败：{err:#}"), None);
-                } else {
-                    self.attestation_note.clear();
-                    self.show_attestation_editor = false;
-                    self.refresh_from_store();
-                    self.set_toast("已清除人工登记，恢复自动识别", None);
+            Msg::RemoveCompare(i) => {
+                if i < self.w.compare.len() {
+                    self.checkpoint();
+                    self.w.compare.remove(i);
+                    self.invalidate();
                 }
             }
-            Message::SyncUrlChanged(url) => self.sync_url = url,
-            Message::SyncCatalogSnapshot => {
-                if self.busy_catalog_op {
-                    return Task::none();
+            Msg::CompareOrder => {
+                self.ui.vertical = !self.ui.vertical;
+                self.invalidate();
+            }
+            Msg::EditInstance(i) => {
+                let item = self.w.compare.get(i).context("未找到候选")?.clone();
+                self.ui.inspect = true;
+                self.ui.axes.insert(item.id.clone(), item.axes);
+                self.schedule_text(false);
+                return self.handle(Msg::Select(item.id));
+            }
+            Msg::ApplyInstance(i) => {
+                let id = self.w.compare.get(i).context("未找到候选")?.id.clone();
+                let s = self.instance(&id).context("字体缺失")?;
+                self.checkpoint();
+                self.w.compare[i] = s;
+                self.invalidate();
+            }
+            Msg::Drag(item) => self.drag = Some(item),
+            Msg::Release => self.drag = None,
+            Msg::DropCompare(i) => {
+                if let Some(Drag::Candidate(from)) = self.drag.take()
+                    && from != i
+                    && from < self.w.compare.len()
+                    && i < self.w.compare.len()
+                {
+                    self.checkpoint();
+                    let s = self.w.compare.remove(from);
+                    self.w.compare.insert(i, s);
+                    self.invalidate();
                 }
-                self.busy_catalog_op = true;
-                self.status_line = "正在后台同步最新字体目录…".into();
-                let paths = self.paths.clone();
-                let url = self.sync_url.clone();
-                return Task::perform(
-                    async move {
-                        let res = tokio::task::spawn_blocking(move || -> Result<String> {
-                            let idx = CatalogIndex::sync_from_url(&paths, &url)?;
-                            Ok(format!(
-                                "目录同步成功：共 {} 个家族（含 {} 条离线指纹）",
-                                idx.snapshot.families.len(),
-                                idx.verified_fingerprint_count()
-                            ))
-                        })
-                        .await;
-                        match res {
-                            Ok(Ok(msg)) => (true, msg),
-                            Ok(Err(err)) => (false, format!("目录同步失败：{err:#}")),
-                            Err(err) => (false, format!("同步线程异常：{err}")),
+            }
+            Msg::DropProject(id) => {
+                if let Some(drag) = self.drag.take() {
+                    let item = match drag {
+                        Drag::Font(fid) => self.instance(&fid),
+                        Drag::Candidate(i) => self.w.compare.get(i).cloned(),
+                    };
+                    if let Some(item) = item {
+                        self.add_to_project(id, item, false)?;
+                    }
+                }
+            }
+            Msg::Undo => {
+                if let Some((w, ui)) = self.undo.pop_back() {
+                    let folders_changed = self.w.folders != w.folders;
+                    self.w = w;
+                    self.ui = ui;
+                    self.form.rename = self.w.project().map(|p| p.name.clone()).unwrap_or_default();
+                    if folders_changed {
+                        self.scan(false);
+                    }
+                    self.reset_editor();
+                    self.evidence();
+                    self.regroup();
+                    self.inspect_current();
+                    self.reconcile();
+                    self.notice = "已撤销上次整理操作".into();
+                }
+            }
+            Msg::Full => {
+                if let Some(id) = self.window {
+                    self.full = !self.full;
+                    self.invalidate();
+                    return Ok(window::set_mode(
+                        id,
+                        if self.full {
+                            window::Mode::Fullscreen
+                        } else {
+                            window::Mode::Windowed
+                        },
+                    ));
+                }
+            }
+            Msg::Set(p, v) => {
+                match p {
+                    Param::Size => self.w.layout.size = v,
+                    Param::Tracking => self.w.layout.tracking = v,
+                    Param::Leading => self.w.layout.leading = v,
+                    Param::Left => self.ui.left = v,
+                    Param::Right => self.ui.right = v,
+                };
+                self.invalidate();
+            }
+            Msg::Text(action) => {
+                let edit = action.is_edit();
+                self.editor.perform(action);
+                if edit {
+                    let text = self.editor.text();
+                    if text != self.w.layout.text {
+                        if self.past.len() >= 100 {
+                            self.past.pop_front();
                         }
-                    },
-                    |(ok, message)| Message::AsyncCatalogOpFinished {
-                        ok,
-                        message,
-                        undo: None,
-                    },
-                );
+                        self.past
+                            .push_back(std::mem::replace(&mut self.w.layout.text, text));
+                        self.future.clear();
+                        self.schedule_text(true);
+                    }
+                }
             }
+            Msg::UndoText(redo) => {
+                let value = if redo {
+                    self.future.pop()
+                } else {
+                    self.past.pop_back()
+                };
+                if let Some(s) = value {
+                    let last = std::mem::replace(&mut self.w.layout.text, s);
+                    if redo {
+                        self.past.push_back(last);
+                    } else {
+                        self.future.push(last);
+                    }
+                    self.editor = text_editor::Content::with_text(&self.w.layout.text);
+                    self.schedule_text(true);
+                }
+            }
+            Msg::Align(i) => {
+                self.w.layout.align = i;
+                self.invalidate();
+            }
+            Msg::Preset(s) => {
+                self.checkpoint();
+                self.w.layout = if let Some(layout) = self.w.templates.get(&s) {
+                    layout.clone()
+                } else {
+                    Typeset {
+                        text: s,
+                        ..self.w.layout.clone()
+                    }
+                };
+                self.reset_editor();
+            }
+            Msg::SaveTemplate => {
+                let name = self.form.template.trim().to_string();
+                anyhow::ensure!(!name.is_empty(), "请先填写模板名");
+                self.checkpoint();
+                self.w.templates.insert(name, self.w.layout.clone());
+                self.form.template.clear();
+            }
+            Msg::Pair(i) => {
+                let selected = self.current().and_then(|f| self.instance(&f.id));
+                self.checkpoint();
+                let p = &mut self.w.layout.pairing;
+                match i {
+                    0 => p.enabled = !p.enabled,
+                    1 => p.latin = selected,
+                    2 => p.digits = selected,
+                    3 => {
+                        p.digits = None;
+                        p.digits_follow_primary = !p.digits_follow_primary;
+                    }
+                    4 => p.punctuation_follows_primary = !p.punctuation_follows_primary,
+                    _ => *p = Default::default(),
+                };
+                self.invalidate();
+                self.w.update_draft();
+                self.reconcile();
+            }
+            Msg::Axis(tag, v) => {
+                if let Some(id) = &self.ui.filters.selection {
+                    self.ui
+                        .axes
+                        .entry(id.clone())
+                        .or_default()
+                        .insert(String::from_utf8_lossy(&tag).into_owned(), v);
+                    self.schedule_text(true);
+                }
+            }
+            Msg::Reset => {
+                if let Some(id) = &self.ui.filters.selection {
+                    self.ui.axes.remove(id);
+                    self.schedule_text(false);
+                }
+            }
+            Msg::Edit(field, s) => match field {
+                Field::Name => self.form.name = s,
+                Field::Rename => self.form.rename = s,
+                Field::Version => self.form.version = s,
+                Field::Template => self.form.template = s,
+                Field::Note => self.form.grant.note = s,
+                Field::Expires => self.form.grant.expires = s,
+                Field::GrantUse => self.form.grant.purpose = s,
+                Field::Url => self.form.url = s,
+                Field::Ink => {
+                    self.w.layout.ink = s;
+                    self.invalidate();
+                }
+                Field::Paper => {
+                    self.w.layout.paper = s;
+                    self.invalidate();
+                }
+                Field::Client | Field::Purpose => {
+                    let p = self.current_project_mut()?;
+                    if matches!(field, Field::Client) {
+                        p.draft.client = s;
+                    } else {
+                        p.draft.purpose = s;
+                    }
+                    self.evidence();
+                    self.regroup();
+                }
+            },
+            Msg::Folder(file) => {
+                let dialog = rfd::FileDialog::new();
+                let path = if file {
+                    dialog
+                        .add_filter("字体", &["ttf", "ttc", "otc", "otf"])
+                        .pick_file()
+                } else {
+                    dialog.pick_folder()
+                };
+                if let Some(p) = path {
+                    self.add_folder(p);
+                }
+            }
+            Msg::Forget(p) => {
+                self.checkpoint();
+                self.w.folders.retain(|f| f != &p);
+                self.scan(false);
+                return Ok(self.navigate(Page::Library));
+            }
+            Msg::Scan(force) => self.scan(force),
+            Msg::CancelScan => self
+                .cancel
+                .store(true, std::sync::atomic::Ordering::Relaxed),
+            Msg::Open(p) => {
+                open::that(p)?;
+            }
+            Msg::Link(url) => {
+                anyhow::ensure!(fm_core::catalog::https(&url), "仅打开 HTTPS 来源");
+                open::that(url)?;
+            }
+            Msg::Manage(action) => self.manage_action(action)?,
+            Msg::SourceUpdate => {
+                let paths = self.paths.clone();
+                self.job(move || fm_core::catalog::update(&paths));
+            }
+            Msg::ExportSources => {
+                if let Some(dest) = rfd::FileDialog::new()
+                    .set_file_name("本机字体来源.json")
+                    .save_file()
+                {
+                    let paths = self.paths.clone();
+                    let roots = Library::roots(&paths, &self.w, fm_platform::standard_scan_roots());
+                    self.job(move || {
+                        let report = fm_core::provenance::audit(&paths, roots)?;
+                        project::write_new(&dest, &serde_json::to_vec_pretty(&report)?)?;
+                        Ok(format!("已导出本机来源档案 · {}", dest.display()))
+                    });
+                }
+            }
+            Msg::ShowSource(i) => {
+                let task = self.navigate(Page::Discover);
+                self.ui.filters.query.clear();
+                self.online_family = Some(i);
+                self.online_preview = None;
+                return Ok(task);
+            }
+            Msg::Create => {
+                let name = self.form.name.trim().to_owned();
+                anyhow::ensure!(!name.is_empty(), "请输入项目名");
+                self.checkpoint();
+                let mut p = Project::new(name);
+                p.draft.layout = self.w.layout.clone();
+                p.draft.fonts = self.w.compare.clone();
+                let id = p.id.clone();
+                self.w.projects.push(p);
+                self.form.name.clear();
+                return self.handle(Msg::Current(Some(id)));
+            }
+            Msg::Current(id) => {
+                self.w.select(id.clone());
+                if let Some(p) = self.w.project() {
+                    let mut bound = HashSet::new();
+                    for item in &p.draft.fonts {
+                        if bound.insert(&item.id) {
+                            self.ui.axes.insert(item.id.clone(), item.axes.clone());
+                        }
+                    }
+                }
+                self.reset_editor();
+                self.evidence();
+                self.form.rename = self.w.project().map(|p| p.name.clone()).unwrap_or_default();
+                return Ok(self.navigate(id.map(Page::Project).unwrap_or(Page::Library)));
+            }
+            Msg::ToggleProject(pid, id) => {
+                let item = self.instance(&id).context("原件缺失")?;
+                self.add_to_project(pid, item, true)?;
+            }
+            Msg::CopyProject(id) => {
+                self.w.update_draft();
+                let mut p = self
+                    .w
+                    .projects
+                    .iter()
+                    .find(|p| p.id == id)
+                    .context("未找到项目")?
+                    .clone();
+                self.checkpoint();
+                let copy = Project::new(format!("{} 副本", p.name));
+                p.id = copy.id.clone();
+                p.name = copy.name;
+                p.created = copy.created;
+                p.archived = false;
+                self.w.projects.push(p);
+                return self.handle(Msg::Current(Some(copy.id)));
+            }
+            Msg::Rename => {
+                let s = self.form.rename.trim().to_string();
+                anyhow::ensure!(!s.is_empty(), "名称不能为空");
+                self.checkpoint();
+                self.current_project_mut()?.name = s;
+            }
+            Msg::Archive(id) => {
+                self.checkpoint();
+                let p = self
+                    .w
+                    .projects
+                    .iter_mut()
+                    .find(|p| p.id == id)
+                    .context("项目不存在")?;
+                p.archived = !p.archived;
+                self.w.active.remove(&id);
+                self.reconcile();
+            }
+            Msg::Snapshot => {
+                self.w.update_draft();
+                self.checkpoint();
+                let name = std::mem::take(&mut self.form.version);
+                self.current_project_mut()?
+                    .snapshot(if name.trim().is_empty() {
+                        project::now()
+                    } else {
+                        name
+                    });
+                self.save()?;
+                self.notice = "已保存命名版本".into();
+            }
+            Msg::Restore(i) => {
+                self.w.update_draft();
+                self.checkpoint();
+                self.current_project_mut()?.restore(i)?;
+                let current = self.w.current.clone();
+                self.w.current = None;
+                self.reconcile();
+                return self.handle(Msg::Current(current));
+            }
+            Msg::Activate(id) => {
+                if let Some(f) = self.lib.faces.get(&id)
+                    && self.lib.installed(&f.sha256)
+                {
+                    self.notice = "已在 Windows 字体目录中，无需临时启用".into();
+                    return Ok(Task::none());
+                }
+                self.begin_session();
+                self.checkpoint();
+                if !self.w.manual.remove(&id) {
+                    self.w.manual.insert(id);
+                }
+                self.reconcile();
+            }
+            Msg::EnableProject(id) => {
+                self.begin_session();
+                self.checkpoint();
+                if !self.w.active.remove(&id) {
+                    self.w.active.insert(id);
+                }
+                self.reconcile();
+            }
+            Msg::RestoreSession => {
+                self.restored = true;
+                self.reconcile();
+            }
+            Msg::StopAll => {
+                self.w.manual.clear();
+                self.w.active.clear();
+                self.restored = true;
+                self.reconcile();
+            }
+            Msg::AutoRestore => self.w.auto_restore = !self.w.auto_restore,
+            Msg::Recheck => {
+                self.verified.clear();
+                self.evidence();
+                self.regroup();
+                self.restore_catalog();
+                self.recheck_all();
+            }
+            Msg::GrantKind(kind) => self.form.grant.kind = kind,
+            Msg::GrantScope(i) => self.form.scope = i,
+            Msg::GrantPanel => self.grant_panel = !self.grant_panel,
+            Msg::Attach => {
+                if let Some(p) = rfd::FileDialog::new()
+                    .add_filter("授权凭据", &["pdf", "jpg", "jpeg", "png", "webp", "txt"])
+                    .pick_file()
+                {
+                    self.form.grant.attachment = Some(project::attach(&self.paths, &p)?);
+                }
+            }
+            Msg::SaveGrant => {
+                let f = self.current().context("没有选中字体")?.clone();
+                fm_core::scan::checked_bytes(&f)?;
+                let mut grant = self.form.grant.clone();
+                grant.hash = f.sha256.clone();
+                grant.created = project::now();
+                let p = self.w.project();
+                grant.scope = match self.form.scope {
+                    1 => Scope::Client(
+                        p.filter(|p| !p.draft.client.trim().is_empty())
+                            .context("请先填写当前项目的客户名")?
+                            .draft
+                            .client
+                            .clone(),
+                    ),
+                    2 => Scope::Project(p.context("请先选择项目")?.id.clone()),
+                    _ => Scope::Global,
+                };
+                anyhow::ensure!(
+                    grant.kind != AttestationKind::ClientAuthorized || self.form.scope != 0,
+                    "客户授权请指定客户或项目"
+                );
+                anyhow::ensure!(
+                    grant.expires.is_empty()
+                        || chrono::NaiveDate::parse_from_str(&grant.expires, "%Y-%m-%d").is_ok(),
+                    "日期格式为 YYYY-MM-DD"
+                );
+                self.checkpoint();
+                self.verified.insert(f.sha256);
+                self.w.grants.push(grant);
+                self.form.grant = Grant::default();
+                self.grant_panel = false;
+                self.evidence();
+                self.regroup();
+                self.save()?;
+            }
+            Msg::Import => {
+                if let Some(path) = rfd::FileDialog::new()
+                    .add_filter("0.1.1 数据库", &["sqlite3"])
+                    .pick_file()
+                {
+                    self.save()?;
+                    if self.store.import_v1(&path)? {
+                        self.w = self.store.workspace()?;
+                        self.undo.clear();
+                        self.evidence();
+                        self.scan(false);
+                        self.notice = "已导入旧版资料，历史证据待核对".into();
+                    } else {
+                        self.notice = "这个数据库已导入过".into();
+                    }
+                }
+            }
+            Msg::CheckBackup(i, export) => self.backup(i, export)?,
+            Msg::Confirm(c) => self.confirm = Some(c),
+            Msg::Accept => {
+                if let Some(c) = self.confirm.take() {
+                    self.confirmed(c)?;
+                }
+            }
+            Msg::Cancel => {
+                self.confirm = None;
+                self.manage.pending.clear();
+            }
+            Msg::Sync => {
+                let url = self.form.url.clone();
+                let p = self.paths.clone();
+                self.job(move || {
+                    let n = fm_core::catalog::sync_references(&p, &url)?;
+                    Ok(format!("已导入 {n} 条自定义参考"))
+                });
+            }
+            Msg::Cjk => {
+                self.ui.cjk = !self.ui.cjk;
+                self.limit = 60;
+            }
+            Msg::Family(i) => {
+                self.online_family = Some(i);
+                self.online_preview = None;
+                self.limit = self.limit.max(60);
+            }
+            Msg::Download(i, j, show) => self.download(i, j, show),
+            Msg::More => self.limit += 60,
+            Msg::CloseNotice => self.notice.clear(),
         }
-        Task::none()
+        Ok(Task::none())
     }
-
-    fn filtered_fonts(&self) -> Vec<&FontFace> {
-        let q = self.search.trim().to_lowercase();
-        self.fonts
-            .iter()
-            .filter(|f| {
-                if self.tab == NavTab::Favorites && !self.favorites.contains(&f.id) {
-                    return false;
-                }
-                if !q.is_empty()
-                    && !f.family.to_lowercase().contains(&q)
-                    && !f.full_name.to_lowercase().contains(&q)
-                    && !f.manufacturer.to_lowercase().contains(&q)
-                {
-                    return false;
-                }
-                let v = self.verify_face(f);
-                let lic_ok = match self.license_filter {
-                    LicenseFilter::All => true,
-                    LicenseFilter::CommercialOk => {
-                        matches!(
-                            v.status,
-                            VerifyStatus::VerifiedOfficial | VerifyStatus::ReferenceMatch
-                        ) || matches!(
-                            v.status,
-                            VerifyStatus::UserAttested(k) if k.is_commercial_ok()
-                        )
-                    }
-                    LicenseFilter::VerifiedOnly => matches!(
-                        v.status,
-                        VerifyStatus::VerifiedOfficial | VerifyStatus::UserAttested(_)
-                    ),
-                    LicenseFilter::CommercialSystem => v.status == VerifyStatus::CommercialSystem,
-                    LicenseFilter::UnknownOnly => matches!(
-                        v.status,
-                        VerifyStatus::Unknown | VerifyStatus::EmbeddedOpenHint
-                    ),
-                };
-                if !lic_ok {
-                    return false;
-                }
-                match self.coverage_filter {
-                    CoverageFilter::All => true,
-                    CoverageFilter::Complete => self
-                        .coverage_by_font
-                        .get(&f.id)
-                        .is_some_and(GlyphCoverage::is_complete),
-                    CoverageFilter::MissingCjk => self
-                        .coverage_by_font
-                        .get(&f.id)
-                        .is_some_and(|c| !c.missing_cjk.is_empty()),
-                }
-            })
-            .collect()
+    fn current_project_mut(&mut self) -> Result<&mut Project> {
+        self.w
+            .projects
+            .iter_mut()
+            .find(|p| Some(&p.id) == self.w.current.as_ref())
+            .context("请先选择项目")
     }
-
-    fn filtered_discover_families(&self) -> Vec<(&fm_core::CatalogFamily, InstallRelation)> {
-        let q = self.search.trim().to_lowercase();
-        self.catalog
-            .snapshot
-            .families
-            .iter()
-            .filter_map(|fam| {
-                if self.discover_cjk_only && !fam.is_cjk {
-                    return None;
+    fn begin_session(&mut self) {
+        if !self.restored {
+            self.w.active.clear();
+            self.w.manual.clear();
+            self.restored = true;
+            self.undo.clear();
+        }
+    }
+    fn add_to_project(&mut self, id: String, item: Instance, toggle: bool) -> Result<()> {
+        self.checkpoint();
+        let p = self
+            .w
+            .projects
+            .iter_mut()
+            .find(|p| p.id == id)
+            .context("项目缺失")?;
+        if toggle || !p.draft.fonts.iter().any(|s| s.same(&item)) {
+            p.draft.toggle(item);
+        }
+        self.notice = format!("{} · {} 个字面实例", p.name, p.draft.fonts.len());
+        self.regroup();
+        if self.w.active.contains(&id) {
+            self.reconcile();
+        }
+        Ok(())
+    }
+    fn key(&mut self, key: keyboard::Key, ctrl: bool) -> Result<Task<Msg>> {
+        use keyboard::{Key, key::Named};
+        let id = self.ui.filters.selection.clone();
+        let action = match (ctrl, key.as_ref()) {
+            (true, Key::Character("f")) => return Ok(operation::focus("search")),
+            (true, Key::Character("l")) => return Ok(operation::focus("sample")),
+            (true, Key::Character("d")) => id.map(Msg::Favorite),
+            (true, Key::Character("s")) => {
+                if self.w.current.is_some() {
+                    Some(Msg::Snapshot)
+                } else {
+                    self.save()?;
+                    self.notice = "现场已保存".into();
+                    None
                 }
-                if !q.is_empty()
-                    && !fam.name.to_lowercase().contains(&q)
-                    && !fam.provider.to_lowercase().contains(&q)
-                    && !fam.aliases.iter().any(|a| a.to_lowercase().contains(&q))
-                {
-                    return None;
+            }
+            (true, Key::Character("z")) => Some(Msg::Undo),
+            (true, Key::Named(Named::Enter)) => id.map(Msg::Activate),
+            (false, Key::Named(Named::Space)) => id.map(Msg::Compare),
+            (_, Key::Named(Named::Escape)) => {
+                if self.confirm.is_some() {
+                    Some(Msg::Cancel)
+                } else if self.full {
+                    Some(Msg::Full)
+                } else if self.grant_panel {
+                    Some(Msg::GrantPanel)
+                } else if self.layout_panel {
+                    Some(Msg::ToggleLayout)
+                } else {
+                    Some(Msg::Go(Page::Library))
                 }
-                let rel = self
-                    .catalog
-                    .install_relation_fast(fam, &self.installed_lookup);
-                let rel_ok = match self.discover_install_filter {
-                    DiscoverInstallFilter::All => true,
-                    DiscoverInstallFilter::Installed => matches!(
-                        rel,
-                        InstallRelation::ExactInstalled | InstallRelation::OtherVersionInstalled
-                    ),
-                    DiscoverInstallFilter::OtherVersion => {
-                        rel == InstallRelation::OtherVersionInstalled
-                    }
-                    DiscoverInstallFilter::NotInstalled => rel == InstallRelation::NotInstalled,
+            }
+            (_, Key::Named(k @ (Named::ArrowDown | Named::ArrowUp)))
+                if self.ui.page.browse() && !self.rows.is_empty() =>
+            {
+                let i = self
+                    .rows
+                    .iter()
+                    .position(|r| Some(&r.id) == id.as_ref())
+                    .unwrap_or_default();
+                let next = if k == Named::ArrowDown {
+                    (i + 1).min(self.rows.len() - 1)
+                } else {
+                    i.saturating_sub(1)
                 };
-                rel_ok.then_some((fam, rel))
-            })
-            .collect()
+                let _ = self.handle(Msg::Select(self.rows[next].id.clone()))?;
+                let y = (next / self.cols()) as f32 * self.ui.mode.height();
+                if y < self.ui.filters.offset
+                    || y + self.ui.mode.height() > self.ui.filters.offset + self.viewport
+                {
+                    return Ok(self.scroll(y));
+                }
+                None
+            }
+            _ => None,
+        };
+        if let Some(m) = action {
+            return self.handle(m);
+        }
+        Ok(Task::none())
     }
 }

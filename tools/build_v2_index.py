@@ -1,26 +1,11 @@
 #!/usr/bin/env python3
-"""Offline CI builder for FontManager 2.0 compressed SHA-256 catalog snapshot.
-
-First-principles design:
-  - Converts all 2,147 official families (4,382 font files) from v1's pinned
-    assets/catalog-official.json + curated Chinese commercial-free sources.
-  - Precomputes SHA-256 fingerprints ONCE in offline CI with concurrent workers
-    and a persistent resumable cache (v2/tools/.sha256-cache.json).
-  - Emits a compact gzip-9 snapshot (v2/assets/catalog-v2.json.gz) so the
-    desktop app embeds ~300 KB instead of ~10 MB of duplicate raw JSON and
-    verifies local fonts offline in O(1) time.
-
-Usage examples:
-  python v2/tools/build_v2_index.py                      # convert + apply cached hashes
-  python v2/tools/build_v2_index.py --hash-mode cjk      # hash all CJK official fonts
-  python v2/tools/build_v2_index.py --hash-mode all      # hash all 4,382 official fonts
-  python v2/tools/build_v2_index.py --hash-mode cjk --limit 20 --workers 8
-"""
+"""Rebuild the embedded FontManager directory from five pinned trees and curated references."""
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
-import datetime as dt
+import re
+import urllib.parse
 import gzip
 import hashlib
 import json
@@ -31,9 +16,10 @@ import urllib.request
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 CURATED_PATH = REPO_ROOT / "assets" / "curated-sources.json"
+SOURCES = REPO_ROOT / "assets" / "sources.json.gz"
 CACHE_PATH = REPO_ROOT / "tools" / ".sha256-cache.json"
-OUT_GZ = REPO_ROOT / "assets" / "catalog-v2.json.gz"
-OUT_JSON = REPO_ROOT / "assets" / "catalog-v2.json"
+OUT_GZ = REPO_ROOT / "assets" / "catalog-v3.json.gz"
+OUT_JSON = REPO_ROOT / "assets" / "catalog-v3.json"
 
 LICENSE_MAP = {
     "OfL": ("Ofl", "SIL Open Font License 1.1 · 允许免费商用、嵌入与再分发（保留版权声明，不可单独售卖字体文件）"),
@@ -45,30 +31,26 @@ LICENSE_MAP = {
 }
 
 
-def provider_from_source(source_url: str, designer: str) -> str:
-    if designer and designer.strip():
-        return designer.strip()
-    if "github.com/google/fonts" in source_url:
-        return "Google Fonts"
-    if "github.com/notofonts/noto-cjk" in source_url:
-        return "Google Noto CJK"
-    if "github.com/adobe-fonts/source-han" in source_url:
-        return "Adobe / Google"
-    if "github.com/lxgw/LxgwWenKai" in source_url:
-        return "LXGW"
-    return "Official"
+def validate_path(item, prefix):
+    path = item['path']
+    parts = path.split('/')
+    if any(s in ('', '.', '..') or '\\' in s or ':' in s for s in parts):
+        raise ValueError(path)
+    url = item.get('download_url', item.get('url'))
+    if not url.startswith(prefix) or urllib.parse.unquote(url[len(prefix):]) != path:
+        raise ValueError(url)
 
 
 def sha256_url(url: str, timeout: int = 45) -> str:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "FontManager2-IndexBuilder/2.0 (offline-ci)"},
+        headers={"User-Agent": "FontManager-IndexBuilder/3.0"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        h = hashlib.sha256()
-        while chunk := resp.read(65536):
-            h.update(chunk)
-        return h.hexdigest()
+        data = resp.read(128 * 1024 * 1024 + 1)
+        if resp.geturl() != url or len(data) > 128 * 1024 * 1024 or data[:4] not in (b'OTTO', b'ttcf', b'\0\1\0\0'):
+            raise ValueError('Unexpected font response')
+        return hashlib.sha256(data).hexdigest()
 
 
 def load_cache() -> dict[str, str]:
@@ -104,19 +86,42 @@ def build_families(cache: dict[str, str]) -> list[dict]:
                 f["sha256"] = cache[url]
         families.append(fam)
 
-    # 2. Preserve all existing families from current catalog-v2.json.gz
-    if OUT_GZ.is_file():
-        existing = json.loads(gzip.decompress(OUT_GZ.read_bytes()).decode("utf-8"))
-        for fam in existing.get("families", []):
-            fid = fam["id"]
-            if fid in seen_ids:
-                continue
-            seen_ids.add(fid)
-            for f in fam.get("files", []):
-                url = f.get("download_url", "")
-                if len(f.get("sha256", "")) != 64 and url in cache and fam.get("license_kind") != "Unknown":
-                    f["sha256"] = cache[url]
-            families.append(fam)
+    source = json.loads(gzip.decompress(SOURCES.read_bytes()))
+    pins = {e['commit']:e['repository'] for e in source['repositories']}
+    if set(pins.values()) != {'google/fonts', 'notofonts/noto-cjk', 'adobe-fonts/source-han-sans', 'adobe-fonts/source-han-serif', 'lxgw/LxgwWenKai'}:
+        raise ValueError('Unexpected upstream repositories')
+    for fam in source['families']:
+        fid, commit = fam['id'], fam['commit']
+        if fid in seen_ids or not re.fullmatch('[0-9a-f]{40}',commit):
+            raise ValueError(fid)
+        seen_ids.add(fid)
+        repo = pins[commit]
+        prefix = f'https://raw.githubusercontent.com/{repo}/{commit}/'
+        if not fam['source_url'].startswith(f'https://github.com/{repo}/tree/{commit}'):
+            raise ValueError(fam['source_url'])
+        docs = source['license_documents'][fid]
+        for doc in docs:
+            validate_path(doc, prefix)
+            if not re.fullmatch('[0-9a-f]{64}', doc['sha256_trimmed']):
+                raise ValueError('Missing document fingerprint for ' + fid)
+        kind, summary = LICENSE_MAP[fam['license_kind']]
+        if any(not doc['reviewed'] for doc in docs):
+            summary = '该修订含待单独核对的许可声明，请查看完整原文。'
+        if kind != 'Unknown' and fam['license_url'] not in [d['url'] for d in docs]:
+            raise ValueError('Missing license for ' + fid)
+        for f in fam['files']:
+            validate_path(f,prefix)
+            digest = f['sha256'] or cache.get(f['download_url'],'')
+            if digest and not re.fullmatch('[0-9a-f]{64}',digest):
+                raise ValueError(fid)
+            f['sha256'] = digest if kind != 'Unknown' else ''
+        item = {k:fam[k] for k in ('id','name','aliases','provider','category','is_cjk','license_url','source_url','files')}
+        item['aliases'] = list(dict.fromkeys([*fam['aliases'],*alias_enrichments.get(fam['name'],[])]))
+        item.update(license_kind=kind, license_summary=summary,
+                    documents=[d['url'] for d in docs],
+                    document_hashes=[d['sha256_trimmed'] for d in docs],
+                    reviewed=bool(docs) and all(d['reviewed'] for d in docs))
+        families.append(item)
 
     return families
 
@@ -180,7 +185,8 @@ def hash_missing(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build FontManager 2.0 compressed SHA-256 catalog")
+    parser = argparse.ArgumentParser(description="Build FontManager 3.0 catalog")
+    parser.add_argument('--check',action='store_true')
     parser.add_argument(
         "--hash-mode",
         choices=["none", "cjk", "all"],
@@ -192,19 +198,23 @@ def main() -> int:
     parser.add_argument(
         "--write-json",
         action="store_true",
-        help="Also write uncompressed catalog-v2.json for inspection",
+        help="Also write uncompressed catalog-v3.json for inspection",
     )
     args = parser.parse_args()
 
-    cache = load_cache()
+    cache = load_cache() if args.hash_mode != 'none' else {}
     families = build_families(cache)
     newly_hashed, failed = hash_missing(families, cache, args.hash_mode, args.workers, args.limit)
 
-    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if failed:
+        return 1
+    provenance = json.loads((REPO_ROOT / 'assets/provenance.json').read_bytes())
+    identity = hashlib.sha256(json.dumps([families, provenance],sort_keys=True).encode()).hexdigest()[:16]
     snapshot = {
-        "schema_version": 2,
-        "generated_at": now,
-        "snapshot_id": f"v2-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d')}",
+        "schema_version": 3,
+        "generated_at": provenance['checked'],
+        "snapshot_id": f"v3-{identity}",
+        "provenance": provenance,
         "families": families,
     }
 
@@ -212,7 +222,17 @@ def main() -> int:
     gz_bytes = gzip.compress(raw_bytes, compresslevel=9, mtime=0)
 
     OUT_GZ.parent.mkdir(parents=True, exist_ok=True)
-    OUT_GZ.write_bytes(gz_bytes)
+    if args.check:
+        if gzip.decompress(OUT_GZ.read_bytes()) != raw_bytes:
+            raise ValueError('Catalog differs from pinned input')
+    else:
+        if newly_hashed or cache:
+            source = json.loads(gzip.decompress(SOURCES.read_bytes()))
+            updates = {f['id']:f['files'] for f in families}
+            for f in source['families']:
+                f['files'] = updates[f['id']]
+            SOURCES.write_bytes(gzip.compress(json.dumps(source,ensure_ascii=False,separators=(',',':')).encode(),mtime=0))
+        OUT_GZ.write_bytes(gz_bytes)
     if args.write_json:
         OUT_JSON.write_bytes(raw_bytes)
 

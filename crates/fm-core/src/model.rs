@@ -8,6 +8,7 @@ pub enum FontOrigin {
     #[default]
     Folder,
     Downloaded,
+    Archive,
 }
 
 impl FontOrigin {
@@ -17,6 +18,7 @@ impl FontOrigin {
             Self::UserInstalled => "user",
             Self::Folder => "folder",
             Self::Downloaded => "downloaded",
+            Self::Archive => "archive",
         }
     }
 
@@ -25,16 +27,18 @@ impl FontOrigin {
             "system" => Self::SystemInstalled,
             "user" => Self::UserInstalled,
             "downloaded" => Self::Downloaded,
+            "archive" => Self::Archive,
             _ => Self::Folder,
         }
     }
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::SystemInstalled => "全局安装",
-            Self::UserInstalled => "用户安装",
+            Self::SystemInstalled => "系统目录",
+            Self::UserInstalled => "用户目录",
             Self::Folder => "外部目录",
             Self::Downloaded => "已下载",
+            Self::Archive => "项目归档",
         }
     }
 }
@@ -56,17 +60,10 @@ impl LicenseKind {
             Self::Ofl => "OFL-1.1",
             Self::Apache2 => "Apache-2.0",
             Self::Ufl => "UFL-1.0",
-            Self::FreeCommercial => "官方免费商用",
+            Self::FreeCommercial => "厂商许可说明",
             Self::Proprietary => "专有/商业许可",
             Self::Unknown => "待核实",
         }
-    }
-
-    pub fn is_free_commercial(self) -> bool {
-        matches!(
-            self,
-            Self::Ofl | Self::Apache2 | Self::Ufl | Self::FreeCommercial
-        )
     }
 }
 
@@ -105,18 +102,14 @@ impl AttestationKind {
             Self::PersonalOnly => "仅个人学习",
         }
     }
-
-    pub fn is_commercial_ok(self) -> bool {
-        !matches!(self, Self::PersonalOnly)
-    }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum VerifyStatus {
-    /// User-recorded attestation bound strictly to this file's SHA-256.
-    UserAttested(AttestationKind),
+    Pending,
     /// O(1) SHA-256 exact match against bundled snapshot or locally verified official hash cache.
     VerifiedOfficial,
+    OfficialListing,
     /// Family name matched an official catalog entry, bytes not yet hash-verified (can verify on-demand).
     ReferenceMatch,
     /// Embedded OpenType name table mentions an open license (OFL/Apache/UFL), not yet byte-verified.
@@ -130,54 +123,18 @@ pub enum VerifyStatus {
 impl VerifyStatus {
     pub fn label(self) -> &'static str {
         match self {
-            Self::UserAttested(kind) => kind.label(),
-            Self::VerifiedOfficial => "可免费商用",
-            Self::ReferenceMatch => "官方参考",
-            Self::EmbeddedOpenHint => "内嵌开源声明",
-            Self::CommercialSystem => "系统/商业字体",
-            Self::Unknown => "待确认",
+            Self::Pending => "等待复核",
+            Self::VerifiedOfficial => "A · 官方文件已匹配",
+            Self::OfficialListing => "B · 官方资料相符",
+            Self::ReferenceMatch => "C · 候选来源",
+            Self::EmbeddedOpenHint => "D · 仅有内嵌开源声明",
+            Self::CommercialSystem => "D · 仅有厂商或限制声明",
+            Self::Unknown => "D · 来源待核实",
         }
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct UserAttestation {
-    pub sha256: String,
-    pub kind: AttestationKind,
-    pub note: String,
-    pub updated_at: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct CachedVerifiedHash {
-    pub sha256: String,
-    pub family_id: String,
-    pub family_name: String,
-    pub license_kind: LicenseKind,
-    pub source_url: String,
-    pub license_url: String,
-    pub verified_at: String,
-}
-
-/// Simplified 3-state installation relation (replaces v1's 9-state linkage model).
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub enum InstallRelation {
-    ExactInstalled,
-    OtherVersionInstalled,
-    NotInstalled,
-}
-
-impl InstallRelation {
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::ExactInstalled => "已装原版",
-            Self::OtherVersionInstalled => "已装旧/异版",
-            Self::NotInstalled => "未安装",
-        }
-    }
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct FontFace {
     pub id: String,
     pub path: PathBuf,
@@ -187,6 +144,12 @@ pub struct FontFace {
     pub full_name: String,
     pub version: String,
     pub manufacturer: String,
+    #[serde(default)]
+    pub designer: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub scripts: Vec<String>,
     #[serde(default)]
     pub copyright: String,
     #[serde(default)]
@@ -199,7 +162,9 @@ pub struct FontFace {
     pub glyph_count: u16,
     pub is_variable: bool,
     #[serde(default)]
-    pub activated: bool,
+    pub aliases: Vec<String>,
+    #[serde(default)]
+    pub weight: u16,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -225,25 +190,26 @@ pub struct CatalogFamily {
     pub license_url: String,
     pub source_url: String,
     #[serde(default)]
+    pub documents: Vec<String>,
+    #[serde(default)]
+    pub document_hashes: Vec<String>,
+    #[serde(default)]
+    pub reviewed: bool,
+    #[serde(default)]
     pub files: Vec<CatalogFile>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CatalogSnapshot {
+    #[serde(default)]
+    pub provenance: crate::provenance::Directory,
     pub schema_version: u32,
     pub generated_at: String,
     pub snapshot_id: String,
     pub families: Vec<CatalogFamily>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Collection {
-    pub name: String,
-    pub active: bool,
-    pub member_count: usize,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct OperationEntry {
     pub id: String,
     pub created_at: String,
@@ -252,6 +218,8 @@ pub struct OperationEntry {
     pub status: String,
     pub path: PathBuf,
     pub backup_path: Option<PathBuf>,
+    #[serde(default)]
+    pub sha256: String,
     pub message: String,
 }
 
@@ -261,18 +229,18 @@ pub struct AppPaths {
     pub database: PathBuf,
     pub catalog_cache: PathBuf,
     pub downloads: PathBuf,
-    pub backups: PathBuf,
-    pub requests: PathBuf,
+    pub archive: PathBuf,
+    pub attachments: PathBuf,
 }
 
 impl AppPaths {
     pub fn new(root: PathBuf) -> Self {
         Self {
-            database: root.join("fontmanager2.sqlite3"),
-            catalog_cache: root.join("catalog-v2-cache.json"),
-            downloads: root.join("downloads"),
-            backups: root.join("backups"),
-            requests: root.join("requests"),
+            database: root.join("fontmanager3.sqlite3"),
+            catalog_cache: root.join("reference-v3.json"),
+            downloads: root.join("v3/downloads"),
+            archive: root.join("v3/archive"),
+            attachments: root.join("v3/attachments"),
             root,
         }
     }
@@ -290,7 +258,12 @@ impl AppPaths {
     }
 
     pub fn ensure(&self) -> anyhow::Result<()> {
-        for dir in [&self.root, &self.downloads, &self.backups, &self.requests] {
+        for dir in [
+            &self.root,
+            &self.downloads,
+            &self.archive,
+            &self.attachments,
+        ] {
             std::fs::create_dir_all(dir)?;
         }
         Ok(())

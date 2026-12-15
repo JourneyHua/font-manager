@@ -1,11 +1,10 @@
-//! Read-only font scanner with symlink/reparse-point safety and streaming SHA-256.
+//! Content identity and bounded, read-only access to font files.
 use crate::model::{FontFace, FontOrigin};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 use std::{
     collections::HashSet,
     fs::{self, File},
-    io::Read,
     path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
 };
@@ -27,12 +26,12 @@ pub fn path_key(path: &Path) -> String {
     abs.to_string_lossy().replace('\\', "/").to_lowercase()
 }
 
-fn font_extension(path: &Path) -> Option<String> {
+pub fn font_extension(path: &Path) -> Option<String> {
     let ext = path.extension()?.to_str()?.to_ascii_lowercase();
     matches!(ext.as_str(), "ttf" | "otf" | "ttc" | "otc").then_some(ext)
 }
 
-fn is_reparse_or_symlink(meta: &fs::Metadata) -> bool {
+pub fn is_reparse_or_symlink(meta: &fs::Metadata) -> bool {
     if meta.file_type().is_symlink() {
         return true;
     }
@@ -107,26 +106,84 @@ pub fn scan_paths(roots: &[(PathBuf, FontOrigin)], cancel: &AtomicBool) -> ScanR
     report
 }
 
-pub fn scan_single_file(path: &Path, ext: &str, origin: FontOrigin) -> Result<Vec<FontFace>> {
+pub fn valid_hash(hash: &str) -> bool {
+    hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())
+}
+pub fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+pub fn face_id(sha: &str, index: u32) -> String {
+    format!("{}#{index}", sha.to_ascii_lowercase())
+}
+
+pub fn mapped<T>(path: &Path, f: impl FnOnce(&[u8]) -> Result<T>) -> Result<T> {
     let meta = fs::symlink_metadata(path)?;
-    if !meta.is_file() || is_reparse_or_symlink(&meta) {
-        bail!("not a regular font file");
+    ensure!(
+        meta.is_file() && !is_reparse_or_symlink(&meta),
+        "非常规文件"
+    );
+    let mut opts = File::options();
+    opts.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        opts.share_mode(1);
     }
-    if meta.len() == 0 || meta.len() > MAX_FONT_BYTES {
-        bail!("font file size out of bounds ({} bytes)", meta.len());
+    let file = opts.open(path)?;
+    let len = file.metadata()?.len();
+    ensure!(
+        (1..=MAX_FONT_BYTES).contains(&len),
+        "文件为空或超过 256 MiB"
+    );
+    #[cfg(windows)]
+    // The handle excludes writers and deletion for the lifetime of the view.
+    if let Ok(map) = unsafe { memmap2::Mmap::map(&file) } {
+        return f(&map);
     }
-    let mut bytes = Vec::with_capacity(meta.len() as usize);
-    File::open(path)?.read_to_end(&mut bytes)?;
-    let sha256 = format!("{:x}", Sha256::digest(&bytes));
-
-    let face_count = ttf_parser::fonts_in_collection(&bytes)
-        .unwrap_or(1)
-        .min(MAX_COLLECTION_FACES);
+    use std::io::Read;
+    let mut bytes = Vec::with_capacity(len as usize);
+    file.take(MAX_FONT_BYTES + 1).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() as u64 == len, "读取期间文件变化");
+    f(&bytes)
+}
+pub fn read_regular(path: &Path) -> Result<Vec<u8>> {
+    mapped(path, |b| Ok(b.to_vec()))
+}
+pub fn checked_bytes(face: &FontFace) -> Result<Vec<u8>> {
+    mapped(&face.path, |b| {
+        ensure!(digest(b) == face.sha256, "文件已变更，请刷新字库");
+        Face::parse(b, face.face_index).context("字体面不可用")?;
+        Ok(b.to_vec())
+    })
+}
+pub fn scan_single_file(path: &Path, ext: &str, origin: FontOrigin) -> Result<Vec<FontFace>> {
+    mapped(path, |bytes| parse_bytes(path, ext, origin, bytes))
+}
+pub fn parse_bytes(
+    path: &Path,
+    ext: &str,
+    origin: FontOrigin,
+    bytes: &[u8],
+) -> Result<Vec<FontFace>> {
+    let sha256 = digest(bytes);
+    let face_count = ttf_parser::fonts_in_collection(bytes).unwrap_or(1);
+    ensure!(
+        (1..=MAX_COLLECTION_FACES).contains(&face_count),
+        "集合字面数异常"
+    );
     let mut out = Vec::with_capacity(face_count as usize);
-
     for face_index in 0..face_count {
         let face =
-            Face::parse(&bytes, face_index).with_context(|| format!("parse face {face_index}"))?;
+            Face::parse(bytes, face_index).with_context(|| format!("parse face {face_index}"))?;
+        let mut aliases = Vec::new();
+        for name in face.names() {
+            if matches!(name.name_id, 1 | 16)
+                && let Some(name) = name.to_string()
+                && !aliases.contains(&name)
+            {
+                aliases.push(name);
+            }
+        }
         let family = pick_name(&face, &[16, 1]).unwrap_or_else(|| {
             path.file_stem()
                 .and_then(|s| s.to_str())
@@ -147,10 +204,7 @@ pub fn scan_single_file(path: &Path, ext: &str, origin: FontOrigin) -> Result<Ve
             .map(|s| truncate_chars(&s, 512))
             .unwrap_or_default();
         let is_variable = face.raw_face().table(Tag::from_bytes(b"fvar")).is_some();
-        let id = format!(
-            "{:x}",
-            Sha256::digest(format!("{}#{}", path_key(path), face_index).as_bytes())
-        );
+        let id = face_id(&sha256, face_index);
 
         out.push(FontFace {
             id,
@@ -161,6 +215,27 @@ pub fn scan_single_file(path: &Path, ext: &str, origin: FontOrigin) -> Result<Ve
             full_name,
             version,
             manufacturer,
+            designer: pick_name(&face, &[9])
+                .map(|v| truncate_chars(&v, 160))
+                .unwrap_or_default(),
+            description: pick_name(&face, &[10])
+                .map(|v| truncate_chars(&v, 360))
+                .unwrap_or_default(),
+            scripts: [
+                ("简中", "汉龙体"),
+                ("繁中", "漢龍體"),
+                ("拉丁", "AZaz"),
+                ("数字", "0123456789"),
+                ("假名", "あんア"),
+                ("韩文", "한글"),
+                ("希腊", "ΑβΩ"),
+                ("西里尔", "Дая"),
+                ("阿拉伯", "عربي"),
+            ]
+            .into_iter()
+            .filter(|(_, sample)| sample.chars().all(|c| face.glyph_index(c).is_some()))
+            .map(|(label, _)| label.to_owned())
+            .collect(),
             copyright,
             license_text,
             license_url,
@@ -169,7 +244,8 @@ pub fn scan_single_file(path: &Path, ext: &str, origin: FontOrigin) -> Result<Ve
             format: ext.to_ascii_uppercase(),
             glyph_count: face.number_of_glyphs(),
             is_variable,
-            activated: false,
+            aliases,
+            weight: face.weight().to_number(),
         });
     }
 

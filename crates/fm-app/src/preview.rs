@@ -3,17 +3,97 @@
 
 use ab_glyph_rasterizer::{Point, Rasterizer, point};
 use anyhow::{Context, Result, ensure};
-use fm_core::FontFace;
+use fm_core::{FontFace, Instance, Library, project::Typeset, scan};
 use rustybuzz::ttf_parser::{GlyphId, OutlineBuilder, Tag};
-use std::{fs, path::Path};
+use std::path::Path;
+use unicode_segmentation::UnicodeSegmentation;
 
-const MAX_FONT_BYTES: u64 = 128 * 1024 * 1024;
 const PADDING: f32 = 16.0;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RenderBackend {
-    DirectWrite,
-    Software,
+#[derive(Clone, Debug)]
+pub struct Spec {
+    pub item: Instance,
+    pub layout: Typeset,
+    pub width: u32,
+    pub height: u32,
+    pub dark: bool,
+}
+pub fn color(value: &str) -> Option<[u8; 3]> {
+    let hex = value.trim().trim_start_matches('#');
+    if hex.len() != 6 {
+        return None;
+    }
+    let [_, r, g, b] = u32::from_str_radix(hex, 16).ok()?.to_be_bytes();
+    Some([r, g, b])
+}
+impl Spec {
+    pub fn colors(&self) -> ([u8; 3], [u8; 3]) {
+        let (bg, fg) = if self.dark {
+            ([29, 33, 38], [239, 242, 245])
+        } else {
+            ([255; 3], [28, 32, 46])
+        };
+        (
+            color(&self.layout.paper).unwrap_or(bg),
+            color(&self.layout.ink).unwrap_or(fg),
+        )
+    }
+}
+#[derive(Debug)]
+pub struct Run<'a> {
+    pub face: &'a FontFace,
+    pub text: &'a str,
+    pub axes: Vec<([u8; 4], f32)>,
+}
+pub fn runs<'a>(spec: &'a Spec, lib: &'a Library) -> Result<Vec<Run<'a>>> {
+    let p = &spec.layout.pairing;
+    let primary = &spec.item;
+    let latin = p.latin.as_ref().unwrap_or(primary);
+    let digits = p.digits.as_ref().unwrap_or(if p.digits_follow_primary {
+        primary
+    } else {
+        latin
+    });
+    let mut parts = Vec::new();
+    let mut last = primary;
+    let mut start = 0;
+    if p.enabled {
+        for (i, g) in spec.layout.text.grapheme_indices(true) {
+            let Some(c) = g.chars().next() else { continue };
+            let chosen = if c.is_ascii_digit() {
+                digits
+            } else if c.is_ascii_alphabetic()
+                || matches!(c,'\u{00c0}'..='\u{024f}'|'\u{1e00}'..='\u{1eff}')
+            {
+                latin
+            } else if c.is_whitespace() || matches!(c, '“' | '”' | '‘' | '’' | '—' | '…')
+            {
+                last
+            } else if c.is_ascii_punctuation() && !p.punctuation_follows_primary {
+                latin
+            } else {
+                primary
+            };
+            if !last.same(chosen) {
+                if i > start {
+                    parts.push((last, &spec.layout.text[start..i]));
+                }
+                start = i;
+                last = chosen;
+            }
+        }
+    }
+    parts.push((last, &spec.layout.text[start..]));
+    parts
+        .into_iter()
+        .map(|(item, text)| {
+            Ok(Run {
+                face: lib.faces.get(&item.id).context("搭配原件缺失")?,
+                text,
+                axes: item.variations(),
+            })
+        })
+        .collect()
 }
 
 #[derive(Clone, Debug)]
@@ -26,7 +106,7 @@ pub struct VariationAxisInfo {
 }
 
 pub fn inspect_variation_axes(path: &Path, face_index: u32) -> Vec<VariationAxisInfo> {
-    let Ok(bytes) = fs::read(path) else {
+    let Ok(bytes) = scan::read_regular(path) else {
         return Vec::new();
     };
     let Ok(face) = rustybuzz::ttf_parser::Face::parse(&bytes, face_index) else {
@@ -88,7 +168,30 @@ impl GlyphCoverage {
         if !self.missing_other.is_empty() {
             parts.push(format!("缺其他 {} 个", self.missing_other.len()));
         }
-        parts.join(" · ")
+        let chars: String = self
+            .missing_cjk
+            .iter()
+            .chain(&self.missing_latin)
+            .chain(&self.missing_other)
+            .take(16)
+            .collect();
+        format!("{}　{}", parts.join(" · "), chars)
+    }
+    pub fn count(&self) -> usize {
+        self.missing_cjk.len() + self.missing_latin.len() + self.missing_other.len()
+    }
+    fn merge(&mut self, c: Self) {
+        for (to, src) in [
+            (&mut self.missing_cjk, c.missing_cjk),
+            (&mut self.missing_latin, c.missing_latin),
+            (&mut self.missing_other, c.missing_other),
+        ] {
+            for ch in src {
+                if !to.contains(&ch) {
+                    to.push(ch);
+                }
+            }
+        }
     }
 }
 
@@ -97,7 +200,7 @@ pub struct PreviewBitmap {
     pub width: u32,
     pub height: u32,
     pub rgba: Vec<u8>,
-    pub coverage: GlyphCoverage,
+    pub software: bool,
 }
 
 struct OutlineAdapter<'a> {
@@ -147,76 +250,67 @@ impl OutlineBuilder for OutlineAdapter<'_> {
     }
 }
 
-/// Fast single-line thumbnail renderer for list cards (420px wide, 22px font size).
-pub fn render_thumbnail(
-    face: &FontFace,
-    text: &str,
-    dark: bool,
-    backend: RenderBackend,
-) -> Result<PreviewBitmap> {
-    let first_line = text
-        .lines()
-        .find(|l| !l.trim().is_empty())
-        .unwrap_or("字里行间，皆有风景 Abc 0123");
-    let snippet: String = first_line.chars().take(28).collect();
-    render_face_preview(face, &snippet, 22.0, 420, dark, backend, &[])
+fn configure<'a>(
+    bytes: &'a [u8],
+    index: u32,
+    axes: &[([u8; 4], f32)],
+) -> Result<rustybuzz::Face<'a>> {
+    let mut face = rustybuzz::Face::from_slice(bytes, index).context("无法读取字面")?;
+    if !axes.is_empty() {
+        face.set_variations(
+            &axes
+                .iter()
+                .map(|&(tag, value)| rustybuzz::Variation {
+                    tag: Tag::from_bytes(&tag),
+                    value,
+                })
+                .collect::<Vec<_>>(),
+        );
+    }
+    Ok(face)
 }
-
-pub fn render_face_preview(
-    face: &FontFace,
-    text: &str,
-    font_size: f32,
-    max_width: u32,
-    dark: bool,
-    backend: RenderBackend,
-    variations: &[([u8; 4], f32)],
-) -> Result<PreviewBitmap> {
-    let meta = fs::metadata(&face.path).context("读取字体文件失败")?;
-    ensure!(meta.len() <= MAX_FONT_BYTES, "字体超过 128 MiB 预览限制");
-    let bytes = fs::read(&face.path)?;
-    let mut rb_face =
-        rustybuzz::Face::from_slice(&bytes, face.face_index).context("解析字体轮廓失败")?;
-    if !variations.is_empty() {
-        let rb_vars: Vec<rustybuzz::Variation> = variations
-            .iter()
-            .map(|(tag, val)| rustybuzz::Variation {
-                tag: Tag::from_bytes(tag),
-                value: *val,
+pub fn check(f: &FontFace, text: &str, axes: &[([u8; 4], f32)]) -> Result<GlyphCoverage> {
+    ensure!(!text.trim().is_empty(), "请先输入试字文案");
+    scan::mapped(&f.path, |bytes| {
+        Ok(measure_coverage(
+            &configure(bytes, f.face_index, axes)?,
+            &text.lines().collect::<Vec<_>>(),
+        ))
+    })
+}
+pub fn render(spec: &Spec, lib: &Library) -> Result<(PreviewBitmap, Option<GlyphCoverage>)> {
+    ensure!(!spec.layout.text.trim().is_empty(), "输入文案后即可试字");
+    let pieces = runs(spec, lib)?;
+    let mut combined = GlyphCoverage::default();
+    if spec.layout.pairing.enabled {
+        for run in &pieces {
+            if !run.text.trim().is_empty() {
+                combined.merge(check(run.face, run.text, &run.axes)?);
+            }
+        }
+    }
+    match crate::dwrite::render_directwrite(spec, &pieces) {
+        Ok(b) => Ok((
+            PreviewBitmap {
+                width: b.width,
+                height: b.height,
+                rgba: b.rgba,
+                software: false,
+            },
+            spec.layout.pairing.enabled.then_some(combined),
+        )),
+        Err(e) if pieces.len() > 1 => Err(e),
+        Err(_) => {
+            let run = &pieces[0];
+            scan::mapped(&run.face.path, |b| {
+                let face = configure(b, run.face.face_index, &run.axes)?;
+                Ok((
+                    render_software(&face, &run.text.lines().collect::<Vec<_>>(), spec)?,
+                    spec.layout.pairing.enabled.then_some(combined),
+                ))
             })
-            .collect();
-        rb_face.set_variations(&rb_vars);
+        }
     }
-
-    let lines: Vec<&str> = if text.trim().is_empty() {
-        vec!["字里行间，皆有风景。Abc 0123"]
-    } else {
-        text.lines().take(6).collect()
-    };
-
-    // Always compute exact zero-fallback glyph coverage via rustybuzz shaping
-    let coverage = measure_coverage(&rb_face, &lines);
-
-    #[cfg(windows)]
-    if backend == RenderBackend::DirectWrite
-        && let Ok(dw) = crate::dwrite::render_directwrite(
-            &face.path,
-            &face.family,
-            &lines.join("\n"),
-            font_size,
-            max_width,
-            dark,
-            variations,
-        )
-    {
-        return Ok(PreviewBitmap {
-            width: dw.width,
-            height: dw.height,
-            rgba: dw.rgba,
-            coverage,
-        });
-    }
-
-    render_software(&rb_face, &lines, font_size, max_width, dark, coverage)
 }
 
 fn measure_coverage(rb_face: &rustybuzz::Face<'_>, lines: &[&str]) -> GlyphCoverage {
@@ -232,10 +326,12 @@ fn measure_coverage(rb_face: &rustybuzz::Face<'_>, lines: &[&str]) -> GlyphCover
                     .get(info.cluster as usize..)
                     .and_then(|s| s.chars().next())
                 && !ch.is_whitespace()
+                && !ch.is_control()
                 && seen_missing.insert(ch)
             {
                 if ('\u{4E00}'..='\u{9FFF}').contains(&ch)
                     || ('\u{3400}'..='\u{4DBF}').contains(&ch)
+                    || ('\u{20000}'..='\u{323af}').contains(&ch)
                 {
                     coverage.missing_cjk.push(ch);
                 } else if ch.is_ascii_alphabetic() {
@@ -252,25 +348,21 @@ fn measure_coverage(rb_face: &rustybuzz::Face<'_>, lines: &[&str]) -> GlyphCover
 fn render_software(
     rb_face: &rustybuzz::Face<'_>,
     lines: &[&str],
-    font_size: f32,
-    max_width: u32,
-    dark: bool,
-    coverage: GlyphCoverage,
+    spec: &Spec,
 ) -> Result<PreviewBitmap> {
+    let font_size = spec.layout.size;
+    let max_width = spec.width;
     let upem = rb_face.units_per_em().max(1) as f32;
     let scale = font_size / upem;
     let ascender = (rb_face.ascender() as f32 * scale).max(font_size * 0.8);
-    let descender = (rb_face.descender() as f32 * scale).min(-font_size * 0.2);
-    let line_height = (ascender - descender + font_size * 0.35).ceil();
+    let line_height = font_size * spec.layout.leading;
 
-    let width = max_width.clamp(320, 1200);
-    let height = ((lines.len() as f32 * line_height + PADDING * 2.0).ceil() as u32).clamp(64, 900);
+    let width = max_width.clamp(180, 2560);
+    let height =
+        ((lines.len() as f32 * line_height + PADDING * 2.0).ceil() as u32).clamp(64, spec.height);
 
-    let (bg, fg) = if dark {
-        ([28u8, 31, 38, 255], [240u8, 242, 246])
-    } else {
-        ([255u8, 255, 255, 255], [28u8, 32, 46])
-    };
+    let ([r, g, b], fg) = spec.colors();
+    let bg = [r, g, b, 255];
     let mut rgba = vec![0u8; (width * height * 4) as usize];
     for px in rgba.as_chunks_mut::<4>().0 {
         px.copy_from_slice(&bg);
@@ -283,7 +375,16 @@ fn render_software(
         let infos = shaped.glyph_infos();
         let positions = shaped.glyph_positions();
 
-        let mut pen_x = PADDING;
+        let advance: f32 = positions
+            .iter()
+            .map(|p| p.x_advance as f32 * scale + spec.layout.tracking)
+            .sum();
+        let mut pen_x = match spec.layout.align {
+            1 => (width as f32 - advance) * 0.5,
+            2 => width as f32 - advance - PADDING,
+            _ => PADDING,
+        }
+        .max(PADDING);
         let baseline_y = PADDING + ascender + line_idx as f32 * line_height;
 
         for (info, pos) in infos.iter().zip(positions.iter()) {
@@ -327,7 +428,7 @@ fn render_software(
                 }
             }
 
-            pen_x += pos.x_advance as f32 * scale;
+            pen_x += pos.x_advance as f32 * scale + spec.layout.tracking;
             if pen_x > width as f32 - PADDING {
                 break;
             }
@@ -338,7 +439,7 @@ fn render_software(
         width,
         height,
         rgba,
-        coverage,
+        software: true,
     })
 }
 
@@ -346,6 +447,113 @@ fn render_software(
 mod tests {
     use super::*;
     use fm_core::FontOrigin;
+    #[test]
+    fn last_character_and_combining_clusters_are_checked() {
+        let path = Path::new(r"C:\Windows\Fonts\segoeui.ttf");
+        let face = scan::scan_single_file(path, "ttf", FontOrigin::Folder)
+            .unwrap()
+            .remove(0);
+        let c = check(&face, "ABCDEFGHIJKLMNOPQRSTUVWXYZ12汉\n另", &[]).unwrap();
+        assert_eq!(c.missing_cjk, ['汉', '另']);
+        assert!(check(&face, "A\u{301} café", &[]).unwrap().is_complete());
+    }
+    #[test]
+    fn collection_selection_changes_real_directwrite_output() {
+        let path = Path::new(r"C:\Windows\Fonts\msgothic.ttc");
+        if !path.is_file() {
+            return;
+        }
+        let faces = scan::scan_single_file(path, "ttc", FontOrigin::Folder).unwrap();
+        let bitmap = |f: &FontFace| {
+            render_face_preview(
+                f,
+                "Wi il AV 0123 ABC",
+                40.,
+                650,
+                false,
+                RenderBackend::DirectWrite,
+                &[],
+            )
+        };
+        assert_ne!(
+            bitmap(&faces[0]).unwrap().rgba,
+            bitmap(&faces[2]).unwrap().rgba
+        );
+        let mut invalid = faces[0].clone();
+        invalid.face_index = 500;
+        assert!(bitmap(&invalid).is_err());
+    }
+    #[test]
+    fn pairing_preserves_text_and_reports_the_actual_companion() {
+        let path = Path::new(r"C:\Windows\Fonts\segoeui.ttf");
+        let face = scan::scan_single_file(path, "ttf", FontOrigin::Folder)
+            .unwrap()
+            .remove(0);
+        let other = scan::scan_single_file(
+            Path::new(r"C:\Windows\Fonts\arial.ttf"),
+            "ttf",
+            FontOrigin::Folder,
+        )
+        .unwrap()
+        .remove(0);
+        let mut lib = Library::default();
+        lib.extend([face.clone(), other.clone()]);
+        let mut spec = Spec {
+            item: Instance::of(&face),
+            layout: Typeset {
+                text: "中，A\u{301}Bc 25。".into(),
+                ..Default::default()
+            },
+            width: 500,
+            height: 200,
+            dark: false,
+        };
+        spec.layout.pairing.enabled = true;
+        spec.layout.pairing.latin = Some(Instance::of(&other));
+        let pieces = runs(&spec, &lib).unwrap();
+        assert_eq!(pieces.len(), 3);
+        assert_eq!(pieces[1].face.id, other.id);
+        assert_eq!(pieces[1].text, "A\u{301}Bc 25");
+        assert_eq!(
+            pieces.iter().map(|p| p.text).collect::<String>(),
+            spec.layout.text
+        );
+        let (bmp, coverage) = render(&spec, &lib).unwrap();
+        assert!(!bmp.software);
+        assert_eq!(coverage.unwrap().missing_cjk, ['中']);
+    }
+    enum RenderBackend {
+        DirectWrite,
+    }
+    fn render_face_preview(
+        face: &FontFace,
+        text: &str,
+        size: f32,
+        width: u32,
+        dark: bool,
+        _: RenderBackend,
+        axes: &[([u8; 4], f32)],
+    ) -> Result<crate::dwrite::DirectWriteBitmap> {
+        let spec = Spec {
+            item: Instance::of(face),
+            layout: Typeset {
+                text: text.into(),
+                size,
+                ..Typeset::default()
+            },
+            width,
+            height: 900,
+            dark,
+        };
+        crate::dwrite::render_directwrite(
+            &spec,
+            &[Run {
+                face,
+                text,
+                axes: axes.to_vec(),
+            }],
+        )
+    }
 
     #[test]
     fn directwrite_renders_windows_system_font_with_nonzero_pixels() {
@@ -370,7 +578,7 @@ mod tests {
             format: "TTF".into(),
             glyph_count: 1000,
             is_variable: false,
-            activated: false,
+            ..FontFace::default()
         };
         let bmp = render_face_preview(
             &face,
@@ -383,7 +591,11 @@ mod tests {
         )
         .expect("DirectWrite render should succeed");
         assert!(bmp.width == 480 && bmp.height >= 64);
-        assert!(bmp.coverage.is_complete());
+        assert!(
+            check(&face, "Hello DirectWrite 123", &[])
+                .unwrap()
+                .is_complete()
+        );
         // Verify actual ink was drawn (not pure white background)
         let non_white = bmp
             .rgba
@@ -426,7 +638,7 @@ mod tests {
             format: "TTF".into(),
             glyph_count: 1000,
             is_variable: true,
-            activated: false,
+            ..FontFace::default()
         };
         let thin = render_face_preview(
             &face,
@@ -477,7 +689,7 @@ mod tests {
             format: "TTF".into(),
             glyph_count: 1000,
             is_variable: false,
-            activated: false,
+            ..FontFace::default()
         };
         let bmp = render_face_preview(
             &face,
